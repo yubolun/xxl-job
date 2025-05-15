@@ -1,6 +1,7 @@
 package com.xxl.job.admin.controller.interceptor;
 
 import com.xxl.job.admin.controller.annotation.PermissionLimit;
+import com.xxl.job.admin.core.conf.XxlJobAdminConfig;
 import com.xxl.job.admin.core.model.XxlJobGroup;
 import com.xxl.job.admin.core.model.XxlJobUser;
 import com.xxl.job.admin.core.util.I18nUtil;
@@ -27,12 +28,22 @@ public class PermissionInterceptor implements AsyncHandlerInterceptor {
 	@Resource
 	private LoginService loginService;
 
+	@Resource
+	private XxlJobAdminConfig xxlJobAdminConfig;
+
 	@Override
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 		
 		if (!(handler instanceof HandlerMethod)) {
 			return true;	// proceed with the next interceptor
 		}
+
+		// 1. 优先验证 Token
+		String accessToken = request.getHeader("XXL-JOB-ACCESS-TOKEN");
+		if (accessToken != null && accessToken.equals(xxlJobAdminConfig.getAccessToken())) {
+			return true; // Token 有效，放行
+		}
+
 
 		// if need login
 		boolean needLogin = true;
