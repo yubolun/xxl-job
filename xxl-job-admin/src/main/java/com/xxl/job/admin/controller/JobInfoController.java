@@ -1,6 +1,5 @@
 package com.xxl.job.admin.controller;
 
-import com.xxl.job.admin.controller.annotation.PermissionLimit;
 import com.xxl.job.admin.controller.interceptor.PermissionInterceptor;
 import com.xxl.job.admin.core.exception.XxlJobException;
 import com.xxl.job.admin.core.model.XxlJobGroup;
@@ -12,22 +11,22 @@ import com.xxl.job.admin.core.scheduler.ScheduleTypeEnum;
 import com.xxl.job.admin.core.thread.JobScheduleHelper;
 import com.xxl.job.admin.core.util.I18nUtil;
 import com.xxl.job.admin.dao.XxlJobGroupDao;
-import com.xxl.job.admin.dao.XxlJobUserDao;
 import com.xxl.job.admin.service.XxlJobService;
 import com.xxl.job.core.biz.model.ReturnT;
 import com.xxl.job.core.enums.ExecutorBlockStrategyEnum;
 import com.xxl.job.core.glue.GlueTypeEnum;
 import com.xxl.job.core.util.DateUtil;
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.util.DigestUtils;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.util.StringUtils;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import java.util.*;
 
 /**
@@ -44,12 +43,6 @@ public class JobInfoController {
 	@Resource
 	private XxlJobService xxlJobService;
 
-	@Resource
-	private XxlJobUserDao xxlJobUserDao;
-
-	@Value("${xxl.job.accessToken}")
-	private String accessToken;
-
 	@RequestMapping
 	public String index(HttpServletRequest request, Model model, @RequestParam(value = "jobGroup", required = false, defaultValue = "-1") int jobGroup) {
 
@@ -65,7 +58,7 @@ public class JobInfoController {
 
 		// filter group
 		List<XxlJobGroup> jobGroupList = PermissionInterceptor.filterJobGroupByRole(request, jobGroupList_all);
-		if (jobGroupList==null || jobGroupList.size()==0) {
+		if (jobGroupList==null || jobGroupList.isEmpty()) {
 			throw new XxlJobException(I18nUtil.getString("jobgroup_empty"));
 		}
 
@@ -139,29 +132,6 @@ public class JobInfoController {
 		XxlJobUser loginUser = PermissionInterceptor.getLoginUser(request);
 		// trigger
 		return xxlJobService.trigger(loginUser, id, executorParam, addressList);
-	}
-
-	@RequestMapping(value = "once-trigger", method = RequestMethod.POST)
-	@ResponseBody
-	@PermissionLimit(limit = false)
-	public ReturnT<String> oneTrigger(@RequestBody Map<String, String> params) {
-
-		String id = params.get("id");
-		String token = params.get("x_token");
-		String executorParam = params.get("executorParam");
-		String addressList = params.get("addressList");
-		if (id == null || token == null) {
-			return ReturnT.FAIL;
-		}
-
-		String passwordMd5 = DigestUtils.md5DigestAsHex(accessToken.getBytes());
-		if (!passwordMd5.equals(token)) {
-			return ReturnT.FAIL;
-		}
-
-		XxlJobUser loginUser = xxlJobUserDao.loadByUserName("admin");
-
-		return xxlJobService.trigger(loginUser, Integer.parseInt(id), executorParam, addressList);
 	}
 
 	@RequestMapping("/nextTriggerTime")

@@ -108,7 +108,7 @@ public class XxlJobFileAppender {
 			appendLog = "";
 		}
 		appendLog += "\r\n";
-
+		
 		// append file content
 		FileOutputStream fos = null;
 		try {
@@ -126,7 +126,7 @@ public class XxlJobFileAppender {
 				}
 			}
 		}
-
+		
 	}
 
 	/**
