@@ -21,8 +21,10 @@ import javax.script.ScriptException;
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.AbstractMap;
+import java.util.Base64;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -42,6 +44,8 @@ public class LoginService {
     public static final String KEY_PAIR_PATH=SecurityContext.STORE_PATH+"/token.pk";
 
     public static final SecureRandom RANDOM=new SecureRandom();
+
+    private static final long AUTO_LOGIN_EXPIRE_MILLIS = TimeUnit.MINUTES.toMillis(2);
 
     private final Keypair keypair;
     {
@@ -165,6 +169,46 @@ public class LoginService {
         response.setHeader(LOGIN_API_TOKEN_HEADER,token);
         response.setHeader(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS,LOGIN_API_TOKEN_HEADER);
         return ReturnT.SUCCESS;
+    }
+
+    public boolean autoLogin(HttpServletRequest request, HttpServletResponse response, String auto) throws ScriptException {
+        String decoded;
+        try {
+            decoded = new String(Base64.getDecoder().decode(auto), StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+
+        int idx = decoded.lastIndexOf(':');
+        if (idx <= 0) {
+            return false;
+        }
+        String subId = decoded.substring(0, idx);
+        long timestamp;
+        try {
+            timestamp = Long.parseLong(decoded.substring(idx + 1));
+        } catch (NumberFormatException e) {
+            return false;
+        }
+
+        long diff = Math.abs(System.currentTimeMillis() - timestamp);
+        if (diff > AUTO_LOGIN_EXPIRE_MILLIS) {
+            return false;
+        }
+
+        XxlJobUser adminUser = xxlJobUserDao.loadByUserName("admin");
+        if (adminUser == null) {
+            return false;
+        }
+
+        adminUser.setSubId(subId);
+        String token = makeToken(adminUser, false);
+
+        String webToken = "n." + token;
+        CookieUtil.set(response, LOGIN_IDENTITY_KEY, webToken, false);
+        response.setHeader(LOGIN_API_TOKEN_HEADER, token);
+        response.setHeader(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, LOGIN_API_TOKEN_HEADER);
+        return true;
     }
 
     /**

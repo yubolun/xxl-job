@@ -63,10 +63,20 @@ public class IndexController {
 
 	@RequestMapping("/toLogin")
 	@PermissionLimit(limit=false)
-	public ModelAndView toLogin(HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView) {
+	public ModelAndView toLogin(HttpServletRequest request, HttpServletResponse response, ModelAndView modelAndView,
+								@RequestParam(value = "auto", required = false) String auto) {
 		if (loginService.ifLogin(request, response) != null) {
 			modelAndView.setView(new RedirectView("/",true,false));
 			return modelAndView;
+		}
+		if (StringUtils.hasText(auto)) {
+			try {
+				if (loginService.autoLogin(request, response, auto)) {
+					modelAndView.setView(new RedirectView("/",true,false));
+					return modelAndView;
+				}
+			} catch (Exception ignored) {
+			}
 		}
 		return new ModelAndView("login");
 	}

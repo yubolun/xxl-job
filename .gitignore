@@ -12,3 +12,8 @@ logs
 *.bak
 *.tmp
 ~.*
+
+
+CLAUDE.md
+.claude/
+tmp/
