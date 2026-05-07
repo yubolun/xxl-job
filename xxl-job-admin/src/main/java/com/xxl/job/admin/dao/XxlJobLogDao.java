@@ -23,13 +23,15 @@ public interface XxlJobLogDao {
 									@Param("jobId") int jobId,
 									@Param("triggerTimeStart") Date triggerTimeStart,
 									@Param("triggerTimeEnd") Date triggerTimeEnd,
-									@Param("logStatus") int logStatus);
+									@Param("logStatus") int logStatus,
+									@Param("subId") String subId);
 	public int pageListCount(
 							 @Param("jobGroup") int jobGroup,
 							 @Param("jobId") int jobId,
 							 @Param("triggerTimeStart") Date triggerTimeStart,
 							 @Param("triggerTimeEnd") Date triggerTimeEnd,
-							 @Param("logStatus") int logStatus);
+							 @Param("logStatus") int logStatus,
+							 @Param("subId") String subId);
 
 	public XxlJobLog load(@Param("id") long id);
 
@@ -42,7 +44,10 @@ public interface XxlJobLogDao {
 	public int delete(@Param("jobId") int jobId);
 
 	public LogReportDto findLogReport(@Param("from") Date from,
-									  @Param("to") Date to);
+									  @Param("to") Date to,
+									  @Param("subId") String subId);
+
+	public LogReportDto findLogReportTotal(@Param("subId") String subId);
 
 	public List<Long> findClearLogIds(@Param("jobGroup") int jobGroup,
 									  @Param("jobId") int jobId,

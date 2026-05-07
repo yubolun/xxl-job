@@ -26,13 +26,15 @@ public interface XxlJobInfoDao {
 									 @Param("triggerStatus") int triggerStatus,
 									 @Param("jobDesc") String jobDesc,
 									 @Param("executorHandler") String executorHandler,
-									 @Param("author") String author);
+									 @Param("author") String author,
+									 @Param("subId") String subId);
 	public int pageListCount(@Param("newestTriggerTime") Date newestTriggerTime,
 							 @Param("jobGroup") int jobGroup,
 							 @Param("triggerStatus") int triggerStatus,
 							 @Param("jobDesc") String jobDesc,
 							 @Param("executorHandler") String executorHandler,
-							 @Param("author") String author);
+							 @Param("author") String author,
+							 @Param("subId") String subId);
 
 	public int save(XxlJobInfo info);
 

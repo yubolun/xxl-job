@@ -90,6 +90,9 @@
 				AND t.trigger_code = 200
 				AND t.handle_code = 0
 			</if>
+			<if test="subId != null and subId != ''">
+				AND f.sub_id = #{subId}
+			</if>
 		</where>
 	</sql>
 
@@ -173,12 +176,30 @@
 
     <select id="findLogReport" resultMap="logReportMap" >
 		SELECT
-			COUNT(handle_code) as trigger_day_count,
-			SUM(CASE WHEN (trigger_code in (0, 200) and handle_code = 0) then 1 else 0 end) as trigger_day_count_running,
-			SUM(CASE WHEN handle_code = 200 then 1 else 0 end) as trigger_day_count_suc
-		FROM xxl_job_log
-		WHERE trigger_time BETWEEN #{from} and #{to}
+			COUNT(t.handle_code) as trigger_day_count,
+			SUM(CASE WHEN (t.trigger_code in (0, 200) and t.handle_code = 0) then 1 else 0 end) as trigger_day_count_running,
+			SUM(CASE WHEN t.handle_code = 200 then 1 else 0 end) as trigger_day_count_suc
+		FROM xxl_job_log t
+		<if test="subId != null and subId != ''">
+			LEFT JOIN xxl_job_info f ON t.job_id = f.id
+		</if>
+		WHERE t.trigger_time BETWEEN #{from} and #{to}
+		<if test="subId != null and subId != ''">
+			AND f.sub_id = #{subId}
+		</if>
     </select>
+
+	<select id="findLogReportTotal" resultMap="logReportMap" >
+		SELECT
+			COUNT(t.handle_code) as trigger_day_count,
+			SUM(CASE WHEN (t.trigger_code in (0, 200) and t.handle_code = 0) then 1 else 0 end) as trigger_day_count_running,
+			SUM(CASE WHEN t.handle_code = 200 then 1 else 0 end) as trigger_day_count_suc
+		FROM xxl_job_log t
+		<if test="subId != null and subId != ''">
+			LEFT JOIN xxl_job_info f ON t.job_id = f.id
+			WHERE f.sub_id = #{subId}
+		</if>
+	</select>
 
 	<select id="findClearLogIds" resultType="long" >
 		SELECT id FROM xxl_job_log

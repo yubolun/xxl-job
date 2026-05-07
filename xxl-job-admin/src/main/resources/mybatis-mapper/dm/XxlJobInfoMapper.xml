@@ -33,6 +33,8 @@
 
 		<result column="CHILD_JOBID" property="childJobId" />
 
+		<result column="SUB_ID" property="subId" />
+
 		<result column="TRIGGER_STATUS" property="triggerStatus" />
 		<result column="TRIGGER_LAST_TIME" property="triggerLastTime" />
 		<result column="TRIGGER_NEXT_TIME" property="triggerNextTime" />
@@ -64,6 +66,7 @@
 		t."GLUE_REMARK",
 		t."GLUE_UPDATETIME",
 		t."CHILD_JOBID",
+		t."SUB_ID",
 		t."TRIGGER_STATUS",
 		t."TRIGGER_LAST_TIME",
 		t."TRIGGER_NEXT_TIME",
@@ -103,6 +106,9 @@
 			</if>
 			<if test="author != null and author != ''">
 				AND t."AUTHOR" like CONCAT(CONCAT('%', #{author}), '%')
+			</if>
+			<if test="subId != null and subId != ''">
+				AND t."SUB_ID" = #{subId}
 			</if>
 		</where>
 	</sql>
@@ -160,6 +166,7 @@
 			"GLUE_REMARK",
 			"GLUE_UPDATETIME",
 			"CHILD_JOBID",
+			"SUB_ID",
 			"TRIGGER_STATUS",
 			"TRIGGER_LAST_TIME",
 			"TRIGGER_NEXT_TIME",
@@ -185,6 +192,7 @@
 			#{glueRemark},
 			#{glueUpdatetime},
 			#{childJobId},
+			#{subId},
 			#{triggerStatus},
 			#{triggerLastTime},
 			#{triggerNextTime},

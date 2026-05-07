@@ -140,7 +140,7 @@ public class LoginService {
 
     // ---------------------- login tool, with cookie and db ----------------------
 
-    public ReturnT<String> login(HttpServletRequest request, HttpServletResponse response, String username, String password, boolean ifRemember) throws ScriptException {
+    public ReturnT<String> login(HttpServletRequest request, HttpServletResponse response, String username, String password, boolean ifRemember, String subId) throws ScriptException {
 
         // param
         if (!StringUtils.hasText(username) || !StringUtils.hasText(password)){
@@ -156,6 +156,7 @@ public class LoginService {
             return new ReturnT<String>(500, I18nUtil.getString("login_param_unvalid"));
         }
 
+        xxlJobUser.setSubId(subId);
         String token = makeToken(xxlJobUser,ifRemember);
 
         String webToken=(ifRemember?"y":"n")+"."+token;
@@ -228,6 +229,7 @@ public class LoginService {
                 XxlJobUser dbUser = xxlJobUserDao.loadByUserName(cookieUser.getUsername());
                 if (dbUser != null) {
                     dbUser.setPassword(null);
+                    dbUser.setSubId(cookieUser.getSubId());
                     return dbUser;
                 }
             }

@@ -15,6 +15,7 @@ import com.xxl.job.admin.core.util.I18nUtil;
 import com.xxl.job.admin.dao.*;
 import com.xxl.job.admin.platform.JobInfoCollector;
 import com.xxl.job.admin.platform.data.LogBatchOperateDto;
+import com.xxl.job.admin.platform.data.LogReportDto;
 import com.xxl.job.admin.platform.pageable.data.PageDto;
 import com.xxl.job.admin.service.XxlJobService;
 import com.xxl.job.core.biz.model.ReturnT;
@@ -52,15 +53,15 @@ public class XxlJobServiceImpl implements XxlJobService {
 	private XxlJobLogReportDao xxlJobLogReportDao;
 
 	@Override
-	public Map<String, Object> pageList(int start, int length, int jobGroup, int triggerStatus, String jobDesc, String executorHandler, String author) {
+	public Map<String, Object> pageList(int start, int length, int jobGroup, int triggerStatus, String jobDesc, String executorHandler, String author, String subId) {
 
 		// page list
 		PageDto page=PageDto.of(start/length+1,length);
 		long ts = System.currentTimeMillis();
 		long newestTriggerTs = ts - TimeUnit.MINUTES.toMillis(30);
 		Date newestTriggerTime=new Date(newestTriggerTs);
-		List<XxlJobInfo> list = xxlJobInfoDao.pageList(page, newestTriggerTime,jobGroup, triggerStatus, jobDesc, executorHandler, author);
-		int list_count = xxlJobInfoDao.pageListCount(newestTriggerTime,jobGroup, triggerStatus, jobDesc, executorHandler, author);
+		List<XxlJobInfo> list = xxlJobInfoDao.pageList(page, newestTriggerTime,jobGroup, triggerStatus, jobDesc, executorHandler, author, subId);
+		int list_count = xxlJobInfoDao.pageListCount(newestTriggerTime,jobGroup, triggerStatus, jobDesc, executorHandler, author, subId);
 
 		JobInfoCollector.fillIfAbsentNewestFields(list);
 
@@ -169,6 +170,7 @@ public class XxlJobServiceImpl implements XxlJobService {
 		jobInfo.setGlueUpdatetime(new Date());
 		// remove the whitespace
 		jobInfo.setExecutorHandler(jobInfo.getExecutorHandler().trim());
+		jobInfo.setSubId(loginUser.getSubId());
 		xxlJobInfoDao.save(jobInfo);
 		if (jobInfo.getId() < 1) {
 			return new ReturnT<String>(ReturnT.FAIL_CODE, (I18nUtil.getString("jobinfo_field_add")+I18nUtil.getString("system_fail")) );
@@ -429,15 +431,29 @@ public class XxlJobServiceImpl implements XxlJobService {
 	}
 
 	@Override
-	public Map<String, Object> dashboardInfo() {
+	public Map<String, Object> dashboardInfo(String subId) {
 
-		int jobInfoCount = xxlJobInfoDao.findAllCount();
+		int jobInfoCount;
 		int jobLogCount = 0;
 		int jobLogSuccessCount = 0;
-		XxlJobLogReport xxlJobLogReport = xxlJobLogReportDao.queryLogReportTotal();
-		if (xxlJobLogReport != null) {
-			jobLogCount = xxlJobLogReport.getRunningCount() + xxlJobLogReport.getSucCount() + xxlJobLogReport.getFailCount();
-			jobLogSuccessCount = xxlJobLogReport.getSucCount();
+
+		if (StringUtils.hasText(subId)) {
+			jobInfoCount = xxlJobInfoDao.pageListCount(null, 0, 0, null, null, null, subId);
+			LogReportDto logReport = xxlJobLogDao.findLogReportTotal(subId);
+			if (logReport != null) {
+				int running = logReport.getTriggerDayCountRunning();
+				int suc = logReport.getTriggerDayCountSuc();
+				int total = logReport.getTriggerDayCount();
+				jobLogCount = total;
+				jobLogSuccessCount = suc;
+			}
+		} else {
+			jobInfoCount = xxlJobInfoDao.findAllCount();
+			XxlJobLogReport xxlJobLogReport = xxlJobLogReportDao.queryLogReportTotal();
+			if (xxlJobLogReport != null) {
+				jobLogCount = xxlJobLogReport.getRunningCount() + xxlJobLogReport.getSucCount() + xxlJobLogReport.getFailCount();
+				jobLogSuccessCount = xxlJobLogReport.getSucCount();
+			}
 		}
 
 		// executor count
@@ -463,7 +479,7 @@ public class XxlJobServiceImpl implements XxlJobService {
 	}
 
 	@Override
-	public ReturnT<Map<String, Object>> chartInfo(Date startDate, Date endDate) {
+	public ReturnT<Map<String, Object>> chartInfo(Date startDate, Date endDate, String subId) {
 
 		// process
 		List<String> triggerDayList = new ArrayList<String>();
@@ -474,14 +490,23 @@ public class XxlJobServiceImpl implements XxlJobService {
 		int triggerCountSucTotal = 0;
 		int triggerCountFailTotal = 0;
 
-		List<XxlJobLogReport> logReportList = xxlJobLogReportDao.queryLogReport(startDate, endDate);
+		if (StringUtils.hasText(subId)) {
+			// filter by subId: query xxl_job_log directly per day
+			Calendar cal = Calendar.getInstance();
+			cal.setTime(startDate);
+			Calendar endCal = Calendar.getInstance();
+			endCal.setTime(endDate);
+			while (!cal.after(endCal)) {
+				Date dayStart = cal.getTime();
+				cal.add(Calendar.DAY_OF_MONTH, 1);
+				Date dayEnd = cal.getTime();
 
-		if (logReportList!=null && !logReportList.isEmpty()) {
-			for (XxlJobLogReport item: logReportList) {
-				String day = DateUtil.formatDate(item.getTriggerDay());
-				int triggerDayCountRunning = item.getRunningCount();
-				int triggerDayCountSuc = item.getSucCount();
-				int triggerDayCountFail = item.getFailCount();
+				LogReportDto report = xxlJobLogDao.findLogReport(dayStart, dayEnd, subId);
+				String day = DateUtil.formatDate(dayStart);
+				int triggerDayCountRunning = report != null ? report.getTriggerDayCountRunning() : 0;
+				int triggerDayCountSuc = report != null ? report.getTriggerDayCountSuc() : 0;
+				int triggerDayCount = report != null ? report.getTriggerDayCount() : 0;
+				int triggerDayCountFail = triggerDayCount - triggerDayCountRunning - triggerDayCountSuc;
 
 				triggerDayList.add(day);
 				triggerDayCountRunningList.add(triggerDayCountRunning);
@@ -493,11 +518,31 @@ public class XxlJobServiceImpl implements XxlJobService {
 				triggerCountFailTotal += triggerDayCountFail;
 			}
 		} else {
-			for (int i = -6; i <= 0; i++) {
-				triggerDayList.add(DateUtil.formatDate(DateUtil.addDays(new Date(), i)));
-				triggerDayCountRunningList.add(0);
-				triggerDayCountSucList.add(0);
-				triggerDayCountFailList.add(0);
+			List<XxlJobLogReport> logReportList = xxlJobLogReportDao.queryLogReport(startDate, endDate);
+
+			if (logReportList!=null && !logReportList.isEmpty()) {
+				for (XxlJobLogReport item: logReportList) {
+					String day = DateUtil.formatDate(item.getTriggerDay());
+					int triggerDayCountRunning = item.getRunningCount();
+					int triggerDayCountSuc = item.getSucCount();
+					int triggerDayCountFail = item.getFailCount();
+
+					triggerDayList.add(day);
+					triggerDayCountRunningList.add(triggerDayCountRunning);
+					triggerDayCountSucList.add(triggerDayCountSuc);
+					triggerDayCountFailList.add(triggerDayCountFail);
+
+					triggerCountRunningTotal += triggerDayCountRunning;
+					triggerCountSucTotal += triggerDayCountSuc;
+					triggerCountFailTotal += triggerDayCountFail;
+				}
+			} else {
+				for (int i = -6; i <= 0; i++) {
+					triggerDayList.add(DateUtil.formatDate(DateUtil.addDays(new Date(), i)));
+					triggerDayCountRunningList.add(0);
+					triggerDayCountSucList.add(0);
+					triggerDayCountFailList.add(0);
+				}
 			}
 		}
 

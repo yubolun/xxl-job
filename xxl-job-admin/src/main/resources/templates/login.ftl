@@ -24,11 +24,15 @@
 <body class="hold-transition login-page">
 	<div class="login-box">
 		<div class="login-logo">
-			<a><b>XXL</b>JOB</a>
+			<a>任务调度中心</a>
 		</div>
 		<form id="loginForm" method="post" >
 			<div class="login-box-body">
 				<p class="login-box-msg">${I18n.admin_name}</p>
+				<div class="form-group has-feedback">
+					<input type="text" name="subId" class="form-control" placeholder="请输入子系统ID"  maxlength="50" >
+					<span class="glyphicon glyphicon-th-large form-control-feedback"></span>
+				</div>
 				<div class="form-group has-feedback">
 	            	<input type="text" name="userName" class="form-control" placeholder="${I18n.login_username_placeholder}"  maxlength="20" >
 	            	<span class="glyphicon glyphicon-envelope form-control-feedback"></span>
@@ -53,16 +57,16 @@
 		</form>
 	</div>
 
-	<footer class="main-footer login-footer">
-		Powered by <b>XXL-JOB</b> ${I18n.admin_version}
-		<div class="pull-right hidden-xs">
-			<strong>Copyright &copy; 2015-${.now?string('yyyy')} &nbsp;
-				<a href="https://www.xuxueli.com/" target="_blank" >xuxueli</a>
-				&nbsp;
-				<a href="https://github.com/xuxueli/xxl-job" target="_blank" >github</a>
-			</strong><!-- All rights reserved. -->
-		</div>
-	</footer>
+<#--	<footer class="main-footer login-footer">-->
+<#--		Powered by <b>XXL-JOB</b> ${I18n.admin_version}-->
+<#--		<div class="pull-right hidden-xs">-->
+<#--			<strong>Copyright &copy; 2015-${.now?string('yyyy')} &nbsp;-->
+<#--				<a href="https://www.xuxueli.com/" target="_blank" >xuxueli</a>-->
+<#--				&nbsp;-->
+<#--				<a href="https://github.com/xuxueli/xxl-job" target="_blank" >github</a>-->
+<#--			</strong><!-- All rights reserved. &ndash;&gt;-->
+<#--		</div>-->
+<#--	</footer>-->
 <@netCommon.commonScript />
 <script src="${request.contextPath}/static/plugins/com/antherd/sm-crypto-0.3.2/sm3.js"></script>
 <script src="${request.contextPath}/static/plugins/com/antherd/sm-crypto-0.3.2/sm2.js"></script>

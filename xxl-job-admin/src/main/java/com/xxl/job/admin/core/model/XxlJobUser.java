@@ -14,6 +14,7 @@ public class XxlJobUser {
 	private int role;				// 角色：0-普通用户、1-管理员
 	private String permission;	// 权限：执行器ID列表，多个逗号分割
 	private String sign;
+	private String subId;			// 子系统ID
 
 	public String getSign() {
 		return sign;
@@ -21,6 +22,14 @@ public class XxlJobUser {
 
 	public void setSign(String sign) {
 		this.sign = sign;
+	}
+
+	public String getSubId() {
+		return subId;
+	}
+
+	public void setSubId(String subId) {
+		this.subId = subId;
 	}
 
 	public int getId() {

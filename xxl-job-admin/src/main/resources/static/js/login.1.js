@@ -20,6 +20,10 @@ $(function(){
         errorClass : 'help-block',
         focusInvalid : true,
         rules : {
+            subId : {
+                required : true ,
+                maxlength: 50
+            },
         	userName : {
         		required : true ,
                 minlength: 4,
@@ -32,6 +36,9 @@ $(function(){
             }
         },
         messages : {
+            subId : {
+                required  : "请输入子系统ID"
+            },
         	userName : {
                 required  : I18n.login_username_empty,
                 minlength : I18n.login_username_lt_4

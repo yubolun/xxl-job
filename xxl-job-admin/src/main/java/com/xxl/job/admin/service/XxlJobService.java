@@ -27,7 +27,7 @@ public interface XxlJobService {
 	 * @param author
 	 * @return
 	 */
-	public Map<String, Object> pageList(int start, int length, int jobGroup, int triggerStatus, String jobDesc, String executorHandler, String author);
+	public Map<String, Object> pageList(int start, int length, int jobGroup, int triggerStatus, String jobDesc, String executorHandler, String author, String subId);
 
 	/**
 	 * add job
@@ -85,7 +85,7 @@ public interface XxlJobService {
 	 *
 	 * @return
 	 */
-	public Map<String,Object> dashboardInfo();
+	public Map<String,Object> dashboardInfo(String subId);
 
 	/**
 	 * chart info
@@ -94,7 +94,7 @@ public interface XxlJobService {
 	 * @param endDate
 	 * @return
 	 */
-	public ReturnT<Map<String,Object>> chartInfo(Date startDate, Date endDate);
+	public ReturnT<Map<String,Object>> chartInfo(Date startDate, Date endDate, String subId);
 
     public ReturnT<String> batchOperate(LogBatchOperateDto operateDto, XxlJobUser loginUser);
 }

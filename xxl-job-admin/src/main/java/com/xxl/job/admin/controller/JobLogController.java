@@ -6,6 +6,7 @@ import com.xxl.job.admin.core.exception.XxlJobException;
 import com.xxl.job.admin.core.model.XxlJobGroup;
 import com.xxl.job.admin.core.model.XxlJobInfo;
 import com.xxl.job.admin.core.model.XxlJobLog;
+import com.xxl.job.admin.core.model.XxlJobUser;
 import com.xxl.job.admin.core.scheduler.XxlJobScheduler;
 import com.xxl.job.admin.core.util.I18nUtil;
 import com.xxl.job.admin.dao.XxlJobGroupDao;
@@ -113,9 +114,14 @@ public class JobLogController {
 		}
 
 		// page query
+		String subId = null;
+		XxlJobUser loginUser = PermissionInterceptor.getLoginUser(request);
+		if (loginUser != null) {
+			subId = loginUser.getSubId();
+		}
 		PageDto page=PageDto.of(start/length+1,length);
-		List<XxlJobLog>  list = xxlJobLogDao.pageList(page, jobGroup, jobId, triggerTimeStart, triggerTimeEnd, logStatus);
-		int list_count = xxlJobLogDao.pageListCount( jobGroup, jobId, triggerTimeStart, triggerTimeEnd, logStatus);
+		List<XxlJobLog>  list = xxlJobLogDao.pageList(page, jobGroup, jobId, triggerTimeStart, triggerTimeEnd, logStatus, subId);
+		int list_count = xxlJobLogDao.pageListCount( jobGroup, jobId, triggerTimeStart, triggerTimeEnd, logStatus, subId);
 
 		// package result
 		Map<String, Object> maps = new HashMap<String, Object>();

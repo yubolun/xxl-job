@@ -4,6 +4,8 @@ import com.antherd.smcrypto.sm2.Keypair;
 import com.antherd.smcrypto.sm2.Sm2;
 import com.antherd.smcrypto.sm3.Sm3;
 import com.xxl.job.admin.controller.annotation.PermissionLimit;
+import com.xxl.job.admin.controller.interceptor.PermissionInterceptor;
+import com.xxl.job.admin.core.model.XxlJobUser;
 import com.xxl.job.admin.core.util.I18nUtil;
 import com.xxl.job.admin.security.SecurityContext;
 import com.xxl.job.admin.service.impl.LoginService;
@@ -40,9 +42,11 @@ public class IndexController {
 
 
 	@RequestMapping("/")
-	public String index(Model model) {
+	public String index(HttpServletRequest request, Model model) {
 
-		Map<String, Object> dashboardMap = xxlJobService.dashboardInfo();
+		XxlJobUser loginUser = PermissionInterceptor.getLoginUser(request);
+		String subId = loginUser != null ? loginUser.getSubId() : null;
+		Map<String, Object> dashboardMap = xxlJobService.dashboardInfo(subId);
 		model.addAllAttributes(dashboardMap);
 
 		return "index";
@@ -50,8 +54,10 @@ public class IndexController {
 
     @RequestMapping("/chartInfo")
 	@ResponseBody
-	public ReturnT<Map<String, Object>> chartInfo(@RequestParam("startDate") Date startDate, @RequestParam("endDate") Date endDate) {
-        ReturnT<Map<String, Object>> chartInfo = xxlJobService.chartInfo(startDate, endDate);
+	public ReturnT<Map<String, Object>> chartInfo(HttpServletRequest request, @RequestParam("startDate") Date startDate, @RequestParam("endDate") Date endDate) {
+        XxlJobUser loginUser = PermissionInterceptor.getLoginUser(request);
+        String subId = loginUser != null ? loginUser.getSubId() : null;
+        ReturnT<Map<String, Object>> chartInfo = xxlJobService.chartInfo(startDate, endDate, subId);
         return chartInfo;
     }
 
@@ -91,6 +97,7 @@ public class IndexController {
                                    @RequestParam("userName") String userName,
                                    @RequestParam("password") String password,
                                    @RequestParam("sign") String sign,
+                                   @RequestParam(value = "subId", required = false) String subId,
                                    @RequestParam(value = "ifRemember", required = false) String ifRemember) throws ScriptException {
 		Keypair keypair = SecurityContext.getInstance().findKeypair(sign);
 		if(keypair==null){
@@ -98,7 +105,7 @@ public class IndexController {
 		}
 		password=Sm2.doDecrypt(password,keypair.getPrivateKey());
 		boolean ifRem = "on".equals(ifRemember);
-		return loginService.login(request, response, userName, password, ifRem);
+		return loginService.login(request, response, userName, password, ifRem, subId);
 	}
 
 	@RequestMapping(value="logout", method=RequestMethod.POST)
