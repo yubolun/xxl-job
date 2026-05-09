@@ -25,7 +25,9 @@ import javax.script.ScriptException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
+import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -45,21 +47,47 @@ public class IndexController {
 	public String index(HttpServletRequest request, Model model) {
 
 		XxlJobUser loginUser = PermissionInterceptor.getLoginUser(request);
-		String subId = loginUser != null ? loginUser.getSubId() : null;
-		Map<String, Object> dashboardMap = xxlJobService.dashboardInfo(subId);
+		List<String> subIdList = loginUser != null ? loginUser.getSubIdList() : null;
+		Map<String, Object> dashboardMap = xxlJobService.dashboardInfo(subIdList);
 		model.addAllAttributes(dashboardMap);
+		if (loginUser != null && StringUtils.hasText(loginUser.getSubSystems())) {
+			model.addAttribute("subSystems", loginUser.getSubSystems());
+		}
 
 		return "index";
 	}
 
     @RequestMapping("/chartInfo")
 	@ResponseBody
-	public ReturnT<Map<String, Object>> chartInfo(HttpServletRequest request, @RequestParam("startDate") Date startDate, @RequestParam("endDate") Date endDate) {
+	public ReturnT<Map<String, Object>> chartInfo(HttpServletRequest request,
+												  @RequestParam("startDate") Date startDate,
+												  @RequestParam("endDate") Date endDate,
+												  @RequestParam(value = "subId", required = false) String subId) {
         XxlJobUser loginUser = PermissionInterceptor.getLoginUser(request);
-        String subId = loginUser != null ? loginUser.getSubId() : null;
-        ReturnT<Map<String, Object>> chartInfo = xxlJobService.chartInfo(startDate, endDate, subId);
+        List<String> subIdList;
+        if (StringUtils.hasText(subId)) {
+            subIdList = Collections.singletonList(subId);
+        } else {
+            subIdList = loginUser != null ? loginUser.getSubIdList() : null;
+        }
+        ReturnT<Map<String, Object>> chartInfo = xxlJobService.chartInfo(startDate, endDate, subIdList);
         return chartInfo;
     }
+
+	@RequestMapping("/dashboardInfo")
+	@ResponseBody
+	public ReturnT<Map<String, Object>> dashboardInfo(HttpServletRequest request,
+													  @RequestParam(value = "subId", required = false) String subId) {
+		XxlJobUser loginUser = PermissionInterceptor.getLoginUser(request);
+		List<String> subIdList;
+		if (StringUtils.hasText(subId)) {
+			subIdList = Collections.singletonList(subId);
+		} else {
+			subIdList = loginUser != null ? loginUser.getSubIdList() : null;
+		}
+		Map<String, Object> dashboardMap = xxlJobService.dashboardInfo(subIdList);
+		return new ReturnT<>(dashboardMap);
+	}
 
 	@RequestMapping("/toLogin")
 	@PermissionLimit(limit=false)
@@ -70,6 +98,7 @@ public class IndexController {
 			return modelAndView;
 		}
 		if (StringUtils.hasText(auto)) {
+			auto = auto.replace(" ", "+");
 			try {
 				if (loginService.autoLogin(request, response, auto)) {
 					modelAndView.setView(new RedirectView("/",true,false));
@@ -77,8 +106,13 @@ public class IndexController {
 				}
 			} catch (Exception ignored) {
 			}
+			String subSystems = loginService.parseAutoSubSystems(auto);
+			if (StringUtils.hasText(subSystems)) {
+				modelAndView.addObject("subSystems", subSystems);
+			}
 		}
-		return new ModelAndView("login");
+		modelAndView.setViewName("login");
+		return modelAndView;
 	}
 
 
@@ -108,6 +142,7 @@ public class IndexController {
                                    @RequestParam("password") String password,
                                    @RequestParam("sign") String sign,
                                    @RequestParam(value = "subId", required = false) String subId,
+                                   @RequestParam(value = "subSystems", required = false) String subSystems,
                                    @RequestParam(value = "ifRemember", required = false) String ifRemember) throws ScriptException {
 		Keypair keypair = SecurityContext.getInstance().findKeypair(sign);
 		if(keypair==null){
@@ -115,7 +150,7 @@ public class IndexController {
 		}
 		password=Sm2.doDecrypt(password,keypair.getPrivateKey());
 		boolean ifRem = "on".equals(ifRemember);
-		return loginService.login(request, response, userName, password, ifRem, subId);
+		return loginService.login(request, response, userName, password, ifRem, subId, subSystems);
 	}
 
 	@RequestMapping(value="logout", method=RequestMethod.POST)

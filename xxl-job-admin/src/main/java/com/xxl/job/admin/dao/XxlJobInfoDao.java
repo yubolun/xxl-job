@@ -11,6 +11,7 @@ import java.util.Date;
 import java.util.List;
 
 
+
 /**
  * job info
  * @author xuxueli 2016-1-12 18:03:45
@@ -27,14 +28,14 @@ public interface XxlJobInfoDao {
 									 @Param("jobDesc") String jobDesc,
 									 @Param("executorHandler") String executorHandler,
 									 @Param("author") String author,
-									 @Param("subId") String subId);
+									 @Param("subIdList") List<String> subIdList);
 	public int pageListCount(@Param("newestTriggerTime") Date newestTriggerTime,
 							 @Param("jobGroup") int jobGroup,
 							 @Param("triggerStatus") int triggerStatus,
 							 @Param("jobDesc") String jobDesc,
 							 @Param("executorHandler") String executorHandler,
 							 @Param("author") String author,
-							 @Param("subId") String subId);
+							 @Param("subIdList") List<String> subIdList);
 
 	public int save(XxlJobInfo info);
 

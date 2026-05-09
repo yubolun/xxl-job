@@ -66,6 +66,11 @@ public class JobInfoController {
 		model.addAttribute("JobGroupList", jobGroupList);
 		model.addAttribute("jobGroup", jobGroup);
 
+		XxlJobUser loginUser = PermissionInterceptor.getLoginUser(request);
+		if (loginUser != null && org.springframework.util.StringUtils.hasText(loginUser.getSubSystems())) {
+			model.addAttribute("subSystems", loginUser.getSubSystems());
+		}
+
 		return "jobinfo/jobinfo.index";
 	}
 
@@ -78,10 +83,17 @@ public class JobInfoController {
 										@RequestParam("triggerStatus") int triggerStatus,
 										@RequestParam("jobDesc") String jobDesc,
 										@RequestParam("executorHandler") String executorHandler,
-										@RequestParam("author") String author) {
+										@RequestParam("author") String author,
+										@RequestParam(value = "subId", required = false) String subId) {
 
 		XxlJobUser loginUser = PermissionInterceptor.getLoginUser(request);
-		return xxlJobService.pageList(start, length, jobGroup, triggerStatus, jobDesc, executorHandler, author, loginUser.getSubId());
+		List<String> subIdList;
+		if (StringUtils.hasText(subId)) {
+			subIdList = Collections.singletonList(subId);
+		} else {
+			subIdList = loginUser.getSubIdList();
+		}
+		return xxlJobService.pageList(start, length, jobGroup, triggerStatus, jobDesc, executorHandler, author, subIdList);
 	}
 
 	@RequestMapping("/add")

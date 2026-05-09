@@ -83,6 +83,7 @@ $(function() {
 	        	obj.jobId = $('#jobId').val();
                 obj.logStatus = $('#logStatus').val();
 				obj.filterTime = $('#filterTime').val();
+                obj.subId = $('#subIdFilter').val() || '';
 	        	obj.start = d.start;
 	        	obj.length = d.length;
                 return obj;
@@ -253,6 +254,11 @@ $(function() {
 
 	// search Btn
 	$('#searchBtn').on('click', function(){
+		logTable.fnDraw();
+	});
+
+	// subIdFilter change
+	$('#subIdFilter').on('change', function(){
 		logTable.fnDraw();
 	});
 

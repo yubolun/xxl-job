@@ -31,6 +31,19 @@
 		<!-- Main content -->
 		<section class="content">
 
+			<#if subSystems?? && subSystems?has_content>
+			<div class="row" style="margin-bottom:10px;">
+				<div class="col-xs-3">
+					<div class="input-group">
+						<span class="input-group-addon">子系统</span>
+						<select class="form-control" id="subSystemFilter">
+							<option value="">全部</option>
+						</select>
+					</div>
+				</div>
+			</div>
+			</#if>
+
             <!-- 任务信息 -->
             <div class="row">
 
@@ -41,7 +54,7 @@
 
                         <div class="info-box-content">
                             <span class="info-box-text">${I18n.job_dashboard_job_num}</span>
-                            <span class="info-box-number">${jobInfoCount}</span>
+                            <span class="info-box-number" id="jobInfoCount">${jobInfoCount}</span>
 
                             <div class="progress">
                                 <div class="progress-bar" style="width: 100%"></div>
@@ -58,7 +71,7 @@
 
                         <div class="info-box-content">
                             <span class="info-box-text">${I18n.job_dashboard_trigger_num}</span>
-                            <span class="info-box-number">${jobLogCount}</span>
+                            <span class="info-box-number" id="jobLogCount">${jobLogCount}</span>
 
                             <div class="progress">
                                 <div class="progress-bar" style="width: 100%" ></div>
@@ -80,7 +93,7 @@
 
                         <div class="info-box-content">
                             <span class="info-box-text">${I18n.job_dashboard_jobgroup_num}</span>
-                            <span class="info-box-number">${executorCount}</span>
+                            <span class="info-box-number" id="executorCount">${executorCount}</span>
 
                             <div class="progress">
                                 <div class="progress-bar" style="width: 100%"></div>
@@ -142,6 +155,18 @@
 <script src="${request.contextPath}/static/adminlte/bower_components/bootstrap-daterangepicker/daterangepicker.js"></script>
 <#-- echarts -->
 <script src="${request.contextPath}/static/plugins/echarts/echarts.common.min.js"></script>
+<script>
+var subSystemsData = [];
+<#if subSystems?? && subSystems?has_content>
+try {
+	subSystemsData = JSON.parse('${subSystems?js_string}');
+	var $filter = $('#subSystemFilter');
+	$.each(subSystemsData, function(i, item) {
+		$filter.append('<option value="' + item.id + '">' + item.name + '</option>');
+	});
+} catch(e) {}
+</#if>
+</script>
 <script src="${request.contextPath}/static/js/index.js"></script>
 </body>
 </html>

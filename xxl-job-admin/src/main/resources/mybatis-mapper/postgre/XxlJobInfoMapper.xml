@@ -107,8 +107,9 @@
 			<if test="author != null and author != ''">
 				AND t.author like CONCAT(CONCAT('%', #{author}), '%')
 			</if>
-			<if test="subId != null and subId != ''">
-				AND t.sub_id = #{subId}
+			<if test="subIdList != null and subIdList.size() > 0">
+				AND t.sub_id IN
+				<foreach item="item" collection="subIdList" open="(" separator="," close=")">#{item}</foreach>
 			</if>
 		</where>
 	</sql>

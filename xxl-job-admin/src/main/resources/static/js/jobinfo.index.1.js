@@ -15,6 +15,7 @@ $(function() {
                 obj.jobDesc = $('#jobDesc').val();
 	        	obj.executorHandler = $('#executorHandler').val();
                 obj.author = $('#author').val();
+                obj.subId = $('#subIdFilter').val() || '';
 	        	obj.start = d.start;
 	        	obj.length = d.length;
                 return obj;
@@ -219,6 +220,11 @@ $(function() {
 
 	// search btn
 	$('#searchBtn').on('click', function(){
+		jobTable.fnDraw();
+	});
+
+	// subIdFilter change
+	$('#subIdFilter').on('change', function(){
 		jobTable.fnDraw();
 	});
 

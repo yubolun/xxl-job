@@ -90,8 +90,9 @@
 				AND t."TRIGGER_CODE" = 200
 				AND t."HANDLE_CODE" = 0
 			</if>
-			<if test="subId != null and subId != ''">
-				AND f."SUB_ID" = #{subId}
+			<if test="subIdList != null and subIdList.size() > 0">
+				AND f."SUB_ID" IN
+				<foreach item="item" collection="subIdList" open="(" separator="," close=")">#{item}</foreach>
 			</if>
 		</where>
 	</sql>
@@ -181,12 +182,13 @@
 			SUM(CASE WHEN (t."TRIGGER_CODE" in (0, 200) and t."HANDLE_CODE" = 0) then 1 else 0 end) as "TRIGGER_DAY_COUNT_RUNNING",
 			SUM(CASE WHEN t."HANDLE_CODE" = 200 then 1 else 0 end) as "TRIGGER_DAY_COUNT_SUC"
 		FROM "XXL_JOB_LOG" t
-		<if test="subId != null and subId != ''">
+		<if test="subIdList != null and subIdList.size() > 0">
 			LEFT JOIN "XXL_JOB_INFO" f ON t."JOB_ID" = f."ID"
 		</if>
 		WHERE t."TRIGGER_TIME" BETWEEN #{from} and #{to}
-		<if test="subId != null and subId != ''">
-			AND f."SUB_ID" = #{subId}
+		<if test="subIdList != null and subIdList.size() > 0">
+			AND f."SUB_ID" IN
+			<foreach item="item" collection="subIdList" open="(" separator="," close=")">#{item}</foreach>
 		</if>
     </select>
 
@@ -196,9 +198,10 @@
 			SUM(CASE WHEN (t."TRIGGER_CODE" in (0, 200) and t."HANDLE_CODE" = 0) then 1 else 0 end) as "TRIGGER_DAY_COUNT_RUNNING",
 			SUM(CASE WHEN t."HANDLE_CODE" = 200 then 1 else 0 end) as "TRIGGER_DAY_COUNT_SUC"
 		FROM "XXL_JOB_LOG" t
-		<if test="subId != null and subId != ''">
+		<if test="subIdList != null and subIdList.size() > 0">
 			LEFT JOIN "XXL_JOB_INFO" f ON t."JOB_ID" = f."ID"
-			WHERE f."SUB_ID" = #{subId}
+			WHERE f."SUB_ID" IN
+			<foreach item="item" collection="subIdList" open="(" separator="," close=")">#{item}</foreach>
 		</if>
 	</select>
 

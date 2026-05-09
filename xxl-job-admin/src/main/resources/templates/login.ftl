@@ -30,8 +30,10 @@
 			<div class="login-box-body">
 				<p class="login-box-msg">${I18n.admin_name}</p>
 				<div class="form-group has-feedback">
-					<input type="text" name="subId" class="form-control" placeholder="请输入子系统ID"  maxlength="50" >
-					<span class="glyphicon glyphicon-th-large form-control-feedback"></span>
+					<select id="subIdSelect" class="form-control" multiple="multiple" style="height:auto;min-height:34px;">
+					</select>
+					<input type="hidden" name="subId" id="subIdHidden" >
+					<input type="hidden" name="subSystems" id="subSystemsHidden" >
 				</div>
 				<div class="form-group has-feedback">
 	            	<input type="text" name="userName" class="form-control" placeholder="${I18n.login_username_placeholder}"  maxlength="20" >
@@ -71,6 +73,12 @@
 <script src="${request.contextPath}/static/plugins/com/antherd/sm-crypto-0.3.2/sm3.js"></script>
 <script src="${request.contextPath}/static/plugins/com/antherd/sm-crypto-0.3.2/sm2.js"></script>
 <script src="${request.contextPath}/static/adminlte/plugins/iCheck/icheck.min.js"></script>
+<script>
+var subSystemsData = [];
+<#if subSystems?? && subSystems?has_content>
+try { subSystemsData = JSON.parse('${subSystems?js_string}'); } catch(e) {}
+</#if>
+</script>
 <script src="${request.contextPath}/static/js/login.1.js"></script>
 
 </body>

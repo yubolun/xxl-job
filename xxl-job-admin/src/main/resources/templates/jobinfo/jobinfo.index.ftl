@@ -25,7 +25,7 @@
 	    <section class="content">
 
 	    	<div class="row">
-	    		<div class="col-xs-3">
+	    		<div class="col-xs-<#if subSystems?? && subSystems?has_content>2<#else>3</#if>">
 	              	<div class="input-group">
 	                	<span class="input-group-addon">${I18n.jobinfo_field_jobgroup}</span>
                 		<select class="form-control" id="jobGroup" >
@@ -35,6 +35,16 @@
 	                  	</select>
 	              	</div>
 	            </div>
+				<#if subSystems?? && subSystems?has_content>
+				<div class="col-xs-2">
+					<div class="input-group">
+						<span class="input-group-addon">子系统</span>
+						<select class="form-control" id="subIdFilter" >
+							<option value="" >${I18n.system_all}</option>
+						</select>
+					</div>
+				</div>
+				</#if>
                 <div class="col-xs-1">
                     <div class="input-group">
                         <select class="form-control" id="triggerStatus" >
@@ -54,7 +64,7 @@
                         <input type="text" class="form-control" id="executorHandler" placeholder="${I18n.system_please_input}JobHandler" >
                     </div>
                 </div>
-                <div class="col-xs-2">
+                <div class="col-xs-<#if subSystems?? && subSystems?has_content>1<#else>2</#if>">
                     <div class="input-group">
                         <input type="text" class="form-control" id="author" placeholder="${I18n.system_please_input}${I18n.jobinfo_field_author}" >
                     </div>
@@ -174,6 +184,15 @@
                         <label for="lastname" class="col-sm-2 control-label">${I18n.jobinfo_field_alarmemail}<font color="black">*</font></label>
                         <div class="col-sm-4"><input type="text" class="form-control" name="alarmEmail" placeholder="${I18n.jobinfo_field_alarmemail_placeholder}" maxlength="100" ></div>
                     </div>
+                    <#if subSystems?? && subSystems?has_content>
+                    <div class="form-group">
+                        <label for="firstname" class="col-sm-2 control-label">子系统<font color="red">*</font></label>
+                        <div class="col-sm-4">
+                            <select class="form-control subIdSelect" name="subId" >
+                            </select>
+                        </div>
+                    </div>
+                    </#if>
 
                     <br>
                     <p style="margin: 0 0 10px;text-align: left;border-bottom: 1px solid #e5e5e5;color: gray;">${I18n.jobinfo_conf_schedule}</p>    <#-- 调度 -->
@@ -426,6 +445,15 @@ exit 0
                         <label for="lastname" class="col-sm-2 control-label">${I18n.jobinfo_field_alarmemail}<font color="black">*</font></label>
                         <div class="col-sm-4"><input type="text" class="form-control" name="alarmEmail" placeholder="${I18n.jobinfo_field_alarmemail_placeholder}" maxlength="100" ></div>
                     </div>
+                    <#if subSystems?? && subSystems?has_content>
+                    <div class="form-group">
+                        <label for="firstname" class="col-sm-2 control-label">子系统<font color="red">*</font></label>
+                        <div class="col-sm-4">
+                            <select class="form-control subIdSelect" name="subId" >
+                            </select>
+                        </div>
+                    </div>
+                    </#if>
 
                     <br>
                     <p style="margin: 0 0 10px;text-align: left;border-bottom: 1px solid #e5e5e5;color: gray;">${I18n.jobinfo_conf_schedule}</p>    <#-- 调度配置 -->
@@ -589,6 +617,20 @@ exit 0
 <script src="${request.contextPath}/static/adminlte/bower_components/moment/moment.min.js"></script>
 <#-- cronGen -->
 <script src="${request.contextPath}/static/plugins/cronGen/cronGen<#if I18n.admin_i18n?default('')?length gt 0 >_${I18n.admin_i18n}</#if>.js"></script>
+<script>
+var subSystemsData = [];
+<#if subSystems?? && subSystems?has_content>
+try {
+	subSystemsData = JSON.parse('${subSystems?js_string}');
+	$('.subIdSelect, #subIdFilter').each(function() {
+		var $sel = $(this);
+		$.each(subSystemsData, function(i, item) {
+			$sel.append('<option value="' + item.id + '">' + item.name + '</option>');
+		});
+	});
+} catch(e) {}
+</#if>
+</script>
 <script src="${request.contextPath}/static/js/jobinfo.index.1.js"></script>
 </body>
 </html>

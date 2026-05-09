@@ -31,6 +31,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.util.HtmlUtils;
 
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -79,6 +80,11 @@ public class JobLogController {
 			PermissionInterceptor.validJobGroupPermission(request, jobInfo.getJobGroup());
 		}
 
+		XxlJobUser loginUser = PermissionInterceptor.getLoginUser(request);
+		if (loginUser != null && StringUtils.hasText(loginUser.getSubSystems())) {
+			model.addAttribute("subSystems", loginUser.getSubSystems());
+		}
+
 		return "joblog/joblog.index";
 	}
 
@@ -97,11 +103,12 @@ public class JobLogController {
 										@RequestParam("jobGroup") int jobGroup,
 										@RequestParam("jobId") int jobId,
 										@RequestParam("logStatus") int logStatus,
-										@RequestParam("filterTime") String filterTime) {
+										@RequestParam("filterTime") String filterTime,
+										@RequestParam(value = "subId", required = false) String subId) {
 
 		// valid permission
 		PermissionInterceptor.validJobGroupPermission(request, jobGroup);	// 仅管理员支持查询全部；普通用户仅支持查询有权限的 jobGroup
-		
+
 		// parse param
 		Date triggerTimeStart = null;
 		Date triggerTimeEnd = null;
@@ -114,14 +121,18 @@ public class JobLogController {
 		}
 
 		// page query
-		String subId = null;
+		List<String> subIdList = null;
 		XxlJobUser loginUser = PermissionInterceptor.getLoginUser(request);
 		if (loginUser != null) {
-			subId = loginUser.getSubId();
+			if (StringUtils.hasText(subId)) {
+				subIdList = Collections.singletonList(subId);
+			} else {
+				subIdList = loginUser.getSubIdList();
+			}
 		}
 		PageDto page=PageDto.of(start/length+1,length);
-		List<XxlJobLog>  list = xxlJobLogDao.pageList(page, jobGroup, jobId, triggerTimeStart, triggerTimeEnd, logStatus, subId);
-		int list_count = xxlJobLogDao.pageListCount( jobGroup, jobId, triggerTimeStart, triggerTimeEnd, logStatus, subId);
+		List<XxlJobLog>  list = xxlJobLogDao.pageList(page, jobGroup, jobId, triggerTimeStart, triggerTimeEnd, logStatus, subIdList);
+		int list_count = xxlJobLogDao.pageListCount( jobGroup, jobId, triggerTimeStart, triggerTimeEnd, logStatus, subIdList);
 
 		// package result
 		Map<String, Object> maps = new HashMap<String, Object>();

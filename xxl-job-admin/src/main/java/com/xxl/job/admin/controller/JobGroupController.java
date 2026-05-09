@@ -195,7 +195,7 @@ public class JobGroupController {
 
 		XxlJobUser loginUser = PermissionInterceptor.getLoginUser(request);
 
-		int count = xxlJobInfoDao.pageListCount(newestTriggerTime, id, -1, null, null, null, loginUser.getSubId());
+		int count = xxlJobInfoDao.pageListCount(newestTriggerTime, id, -1, null, null, null, loginUser.getSubIdList());
 		if (count > 0) {
 			return new ReturnT<String>(500, I18nUtil.getString("jobgroup_del_limit_0") );
 		}

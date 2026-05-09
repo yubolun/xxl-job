@@ -25,8 +25,10 @@ import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.AbstractMap;
 import java.util.Base64;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * @author xuxueli 2019-05-04 22:13:264
@@ -45,7 +47,8 @@ public class LoginService {
 
     public static final SecureRandom RANDOM=new SecureRandom();
 
-    private static final long AUTO_LOGIN_EXPIRE_MILLIS = TimeUnit.MINUTES.toMillis(2);
+    private static final com.fasterxml.jackson.core.type.TypeReference<List<Map<String, String>>> SUB_SYSTEM_LIST_TYPE =
+            new com.fasterxml.jackson.core.type.TypeReference<List<Map<String, String>>>() {};
 
     private final Keypair keypair;
     {
@@ -144,7 +147,7 @@ public class LoginService {
 
     // ---------------------- login tool, with cookie and db ----------------------
 
-    public ReturnT<String> login(HttpServletRequest request, HttpServletResponse response, String username, String password, boolean ifRemember, String subId) throws ScriptException {
+    public ReturnT<String> login(HttpServletRequest request, HttpServletResponse response, String username, String password, boolean ifRemember, String subId, String subSystems) throws ScriptException {
 
         // param
         if (!StringUtils.hasText(username) || !StringUtils.hasText(password)){
@@ -161,6 +164,7 @@ public class LoginService {
         }
 
         xxlJobUser.setSubId(subId);
+        xxlJobUser.setSubSystems(subSystems);
         String token = makeToken(xxlJobUser,ifRemember);
 
         String webToken=(ifRemember?"y":"n")+"."+token;
@@ -179,22 +183,19 @@ public class LoginService {
             return false;
         }
 
-        int idx = decoded.lastIndexOf(':');
-        if (idx <= 0) {
+        List<Map<String, String>> subSystemList;
+        try {
+            subSystemList = JacksonUtil.getInstance().readValue(decoded, SUB_SYSTEM_LIST_TYPE);
+        } catch (Exception e) {
             return false;
         }
-        String subId = decoded.substring(0, idx);
-        long timestamp;
-        try {
-            timestamp = Long.parseLong(decoded.substring(idx + 1));
-        } catch (NumberFormatException e) {
+        if (subSystemList == null || subSystemList.isEmpty()) {
             return false;
         }
 
-        long diff = Math.abs(System.currentTimeMillis() - timestamp);
-        if (diff > AUTO_LOGIN_EXPIRE_MILLIS) {
-            return false;
-        }
+        String subId = subSystemList.stream()
+                .map(m -> m.get("id"))
+                .collect(Collectors.joining(","));
 
         XxlJobUser adminUser = xxlJobUserDao.loadByUserName("admin");
         if (adminUser == null) {
@@ -202,6 +203,7 @@ public class LoginService {
         }
 
         adminUser.setSubId(subId);
+        adminUser.setSubSystems(decoded);
         String token = makeToken(adminUser, false);
 
         String webToken = "n." + token;
@@ -209,6 +211,17 @@ public class LoginService {
         response.setHeader(LOGIN_API_TOKEN_HEADER, token);
         response.setHeader(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, LOGIN_API_TOKEN_HEADER);
         return true;
+    }
+
+    public String parseAutoSubSystems(String auto) {
+        if (!StringUtils.hasText(auto)) {
+            return null;
+        }
+        try {
+            return new String(Base64.getDecoder().decode(auto), StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     /**
@@ -274,6 +287,7 @@ public class LoginService {
                 if (dbUser != null) {
                     dbUser.setPassword(null);
                     dbUser.setSubId(cookieUser.getSubId());
+                    dbUser.setSubSystems(cookieUser.getSubSystems());
                     return dbUser;
                 }
             }

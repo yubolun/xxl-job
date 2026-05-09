@@ -1,5 +1,22 @@
 $(function(){
 
+	// populate sub-system multi-select
+	if (typeof subSystemsData !== 'undefined' && subSystemsData.length > 0) {
+		var $sel = $('#subIdSelect');
+		$.each(subSystemsData, function(i, item) {
+			$sel.append('<option value="' + item.id + '" selected>' + item.name + '</option>');
+		});
+		$('#subSystemsHidden').val(JSON.stringify(subSystemsData));
+	}
+
+	// sync hidden fields on selection change
+	$('#subIdSelect').on('change', function() {
+		var selected = $(this).val() || [];
+		$('#subIdHidden').val(selected.join(','));
+	});
+	// init hidden field
+	$('#subIdHidden').val(($('#subIdSelect').val() || []).join(','));
+
 	// input iCheck
     $('input').iCheck({
       checkboxClass: 'icheckbox_square-blue',
@@ -20,10 +37,6 @@ $(function(){
         errorClass : 'help-block',
         focusInvalid : true,
         rules : {
-            subId : {
-                required : true ,
-                maxlength: 50
-            },
         	userName : {
         		required : true ,
                 minlength: 4,
@@ -36,9 +49,6 @@ $(function(){
             }
         },
         messages : {
-            subId : {
-                required  : "请输入子系统ID"
-            },
         	userName : {
                 required  : I18n.login_username_empty,
                 minlength : I18n.login_username_lt_4
