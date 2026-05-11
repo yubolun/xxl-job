@@ -50,6 +50,9 @@ public class LoginService {
     private static final com.fasterxml.jackson.core.type.TypeReference<List<Map<String, String>>> SUB_SYSTEM_LIST_TYPE =
             new com.fasterxml.jackson.core.type.TypeReference<List<Map<String, String>>>() {};
 
+    private static final com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>> AUTO_LOGIN_TYPE =
+            new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {};
+
     private final Keypair keypair;
     {
         Keypair pair = SecurityContext.loadStoreKeypair(KEY_PAIR_PATH, null);
@@ -183,12 +186,23 @@ public class LoginService {
             return false;
         }
 
-        List<Map<String, String>> subSystemList;
+        Map<String, Object> autoData;
         try {
-            subSystemList = JacksonUtil.getInstance().readValue(decoded, SUB_SYSTEM_LIST_TYPE);
+            autoData = JacksonUtil.getInstance().readValue(decoded, AUTO_LOGIN_TYPE);
         } catch (Exception e) {
             return false;
         }
+        if (autoData == null) {
+            return false;
+        }
+
+        String username = (String) autoData.get("username");
+        if (!StringUtils.hasText(username)) {
+            return false;
+        }
+
+        @SuppressWarnings("unchecked")
+        List<Map<String, String>> subSystemList = (List<Map<String, String>>) autoData.get("subSystem");
         if (subSystemList == null || subSystemList.isEmpty()) {
             return false;
         }
@@ -196,15 +210,25 @@ public class LoginService {
         String subId = subSystemList.stream()
                 .map(m -> m.get("id"))
                 .collect(Collectors.joining(","));
+        String subSystemsJson = JacksonUtil.writeValueAsString(subSystemList);
 
-        XxlJobUser adminUser = xxlJobUserDao.loadByUserName("admin");
-        if (adminUser == null) {
-            return false;
+        XxlJobUser loginUser = xxlJobUserDao.loadByUserName(username);
+        if (loginUser == null) {
+            XxlJobUser newUser = new XxlJobUser();
+            newUser.setUsername(username);
+            newUser.setPassword(SecurityContext.getInstance().encodePassword(""));
+            newUser.setRole(1);
+            newUser.setPermission("");
+            xxlJobUserDao.save(newUser);
+            loginUser = xxlJobUserDao.loadByUserName(username);
+            if (loginUser == null) {
+                return false;
+            }
         }
 
-        adminUser.setSubId(subId);
-        adminUser.setSubSystems(decoded);
-        String token = makeToken(adminUser, false);
+        loginUser.setSubId(subId);
+        loginUser.setSubSystems(subSystemsJson);
+        String token = makeToken(loginUser, false);
 
         String webToken = "n." + token;
         CookieUtil.set(response, LOGIN_IDENTITY_KEY, webToken, false);
@@ -218,8 +242,17 @@ public class LoginService {
             return null;
         }
         try {
-            return new String(Base64.getDecoder().decode(auto), StandardCharsets.UTF_8);
-        } catch (IllegalArgumentException e) {
+            String decoded = new String(Base64.getDecoder().decode(auto), StandardCharsets.UTF_8);
+            Map<String, Object> autoData = JacksonUtil.getInstance().readValue(decoded, AUTO_LOGIN_TYPE);
+            if (autoData == null) {
+                return null;
+            }
+            Object subSystem = autoData.get("subSystem");
+            if (subSystem == null) {
+                return null;
+            }
+            return JacksonUtil.writeValueAsString(subSystem);
+        } catch (Exception e) {
             return null;
         }
     }
