@@ -189,6 +189,13 @@ public class LoginService {
         Map<String, Object> autoData;
         try {
             autoData = JacksonUtil.getInstance().readValue(decoded, AUTO_LOGIN_TYPE);
+
+            long time = Long.parseLong(autoData.get("time").toString());
+            long nowTime = System.currentTimeMillis();
+            //3分钟有效期
+            if(nowTime-time> (3*60*1000)){
+                return false;
+            }
         } catch (Exception e) {
             return false;
         }
