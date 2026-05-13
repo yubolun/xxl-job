@@ -7,6 +7,7 @@
 CREATE TABLE xxl_job_info
 (
     id                        serial      NOT NULL ,
+    sub_id                  varchar(255) NOT NULL,
     job_group                 integer      NOT NULL ,
     job_desc                  varchar(255) NOT NULL,
     add_time                  timestamp              ,
