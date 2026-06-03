@@ -48,6 +48,20 @@ public class XxlJobHelper {
         return xxlJobContext.getJobParam();
     }
 
+    /**
+     * current SubId
+     *
+     * @return
+     */
+    public static String getSubId() {
+        XxlJobContext xxlJobContext = XxlJobContext.getXxlJobContext();
+        if (xxlJobContext == null) {
+            return null;
+        }
+
+        return xxlJobContext.getSubId();
+    }
+
     // ---------------------- for log ----------------------
 
     /**

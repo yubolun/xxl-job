@@ -43,6 +43,11 @@ public class XxlJobContext {
      */
     private final int shardTotal;
 
+    /**
+     * sub id
+     */
+    private final String subId;
+
     // ---------------------- for handle ----------------------
 
     /**
@@ -61,12 +66,13 @@ public class XxlJobContext {
     private String handleMsg;
 
 
-    public XxlJobContext(long jobId, String jobParam, String jobLogFileName, int shardIndex, int shardTotal) {
+    public XxlJobContext(long jobId, String jobParam, String jobLogFileName, int shardIndex, int shardTotal, String subId) {
         this.jobId = jobId;
         this.jobParam = jobParam;
         this.jobLogFileName = jobLogFileName;
         this.shardIndex = shardIndex;
         this.shardTotal = shardTotal;
+        this.subId = subId;
 
         this.handleCode = HANDLE_CODE_SUCCESS;  // default success
     }
@@ -89,6 +95,10 @@ public class XxlJobContext {
 
     public int getShardTotal() {
         return shardTotal;
+    }
+
+    public String getSubId() {
+        return subId;
     }
 
     public void setHandleCode(int handleCode) {
