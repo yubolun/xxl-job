@@ -8,15 +8,13 @@ import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.executor.XxlJobExecutor;
 import com.xxl.job.core.handler.IJobHandler;
 import com.xxl.job.core.log.XxlJobFileAppender;
+import com.xxl.job.core.util.GsonTool;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.*;
 
 
@@ -119,13 +117,26 @@ public class JobThread extends Thread{
 
 					// log filename, like "logPath/yyyy-MM-dd/9999.log"
 					String logFileName = XxlJobFileAppender.makeLogFileName(new Date(triggerParam.getLogDateTime()), triggerParam.getLogId());
+
+					String jobParam = triggerParam.getExecutorParams();
+					String subId = triggerParam.getSubId();
+					if (subId != null && jobParam != null && jobParam.startsWith("{")) {
+						try {
+							Map<String, String> paramMap = GsonTool.fromJson(jobParam, Map.class);
+							if (paramMap != null && paramMap.containsKey("param")) {
+								jobParam = paramMap.get("param");
+							}
+						} catch (Exception ignored) {
+						}
+					}
+
 					XxlJobContext xxlJobContext = new XxlJobContext(
 							triggerParam.getJobId(),
-							triggerParam.getExecutorParams(),
+							jobParam,
 							logFileName,
 							triggerParam.getBroadcastIndex(),
 							triggerParam.getBroadcastTotal(),
-							triggerParam.getSubId());
+							subId);
 
 					// init job context
 					XxlJobContext.setXxlJobContext(xxlJobContext);

@@ -12,6 +12,7 @@ import com.xxl.job.core.biz.ExecutorBiz;
 import com.xxl.job.core.biz.model.ReturnT;
 import com.xxl.job.core.biz.model.TriggerParam;
 import com.xxl.job.core.context.XxlJobContext;
+import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.enums.ExecutorBlockStrategyEnum;
 import com.xxl.job.core.util.IpUtil;
 import com.xxl.job.core.util.ThrowableUtil;
@@ -131,7 +132,13 @@ public class XxlJobTrigger {
         TriggerParam triggerParam = new TriggerParam();
         triggerParam.setJobId(jobInfo.getId());
         triggerParam.setExecutorHandler(jobInfo.getExecutorHandler());
-        triggerParam.setExecutorParams(jobInfo.getExecutorParam());
+        String executorParams = jobInfo.getExecutorParam();
+        if (StringUtils.hasText(jobInfo.getSubId())) {
+            String subId = jobInfo.getSubId().replace("\\", "\\\\").replace("\"", "\\\"");
+            String param = (executorParams != null) ? executorParams.replace("\\", "\\\\").replace("\"", "\\\"") : "";
+            executorParams = "{\"subId\":\"" + subId + "\",\"param\":\"" + param + "\"}";
+        }
+        triggerParam.setExecutorParams(executorParams);
         triggerParam.setExecutorBlockStrategy(jobInfo.getExecutorBlockStrategy());
         triggerParam.setExecutorTimeout(jobInfo.getExecutorTimeout());
         triggerParam.setLogId(jobLog.getId());
