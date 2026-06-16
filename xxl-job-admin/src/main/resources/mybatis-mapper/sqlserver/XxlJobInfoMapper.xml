@@ -87,7 +87,9 @@
 			WHERE "ID" IN (
 				SELECT MAX("ID") AS MAX_ID
 				FROM "XXL_JOB_LOG" b
-				WHERE "TRIGGER_TIME" >= #{newestTriggerTime}
+				<if test="newestTriggerTime != null">
+				WHERE "TRIGGER_TIME" >= #{newestTriggerTime,jdbcType=TIMESTAMP}
+				</if>
 				GROUP BY "JOB_ID"
 			)
 		) b ON t."ID"=b."JOB_ID"
@@ -285,7 +287,7 @@
 			<when test="post.operGroupIds!=null and !post.operGroupIds.isEmpty()">
 				and "JOB_GROUP" in
 				<foreach collection="post.operGroupIds" item="item" open="(" separator="," close=")">
-					#{item}
+					#{item,jdbcType=NUMERIC}
 				</foreach>
 			</when>
 			<otherwise>
@@ -293,21 +295,21 @@
 			</otherwise>
 		</choose>
 		<if test="post.triggerStatus!=null">
-			and "TRIGGER_STATUS"=#{post.triggerStatus}
+			and "TRIGGER_STATUS"=#{post.triggerStatus,jdbcType=NUMERIC}
 		</if>
 		<if test="post.jobDesc!=null and post.jobDesc!=''">
-			and "JOB_DESC" like #{post.jobDesc}
+			and "JOB_DESC" like #{post.jobDesc,jdbcType=VARCHAR}
 		</if>
 		<if test="post.executorHandler!=null and post.executorHandler!=''">
-			and "EXECUTOR_HANDLER" like #{post.executorHandler}
+			and "EXECUTOR_HANDLER" like #{post.executorHandler,jdbcType=VARCHAR}
 		</if>
 		<if test="post.author!=null and post.author!=''">
-			and "AUTHOR" like #{post.author}
+			and "AUTHOR" like #{post.author,jdbcType=VARCHAR}
 		</if>
 	</sql>
 	<update id="batchChangeTriggerStatus">
 		update "XXL_JOB_INFO"
-		set "TRIGGER_STATUS"=#{triggerStatus}
+		set "TRIGGER_STATUS"=#{triggerStatus,jdbcType=NUMERIC}
 		where
 		<trim prefixOverrides="and|or">
 			<include refid="batchCondition"></include>
@@ -318,10 +320,10 @@
 		set
 		<trim prefixOverrides="," suffixOverrides=",">
 			<if test="post.scheduleType!=null and post.scheduleType!=''">
-				"SCHEDULE_TYPE"=#{post.scheduleType},
+				"SCHEDULE_TYPE"=#{post.scheduleType,jdbcType=VARCHAR},
 			</if>
 			<if test="post.scheduleConf!=null and post.scheduleConf!=''">
-				"SCHEDULE_CONF"=#{post.scheduleConf},
+				"SCHEDULE_CONF"=#{post.scheduleConf,jdbcType=VARCHAR},
 			</if>
 		</trim>
 		where
