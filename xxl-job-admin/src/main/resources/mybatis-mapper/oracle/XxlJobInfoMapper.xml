@@ -32,6 +32,7 @@
         <result column="GLUE_UPDATETIME" property="glueUpdatetime"/>
 
         <result column="CHILD_JOBID" property="childJobId"/>
+        <result column="SUB_ID" property="subId" />
 
         <result column="TRIGGER_STATUS" property="triggerStatus"/>
         <result column="TRIGGER_LAST_TIME" property="triggerLastTime"/>
