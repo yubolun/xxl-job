@@ -10,6 +10,7 @@ public enum DatabasePlatformType {
     ORACLE("oracle"),
     POSTGRE("postgre"),
     GBASE("gbase"),
+    GAUSSDB("gaussdb"),
     H2("h2"),
     DM("dm"),
     KINGBASE("kingbase"),

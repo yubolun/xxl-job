@@ -24,6 +24,7 @@ public class CommonLockStatementSupplier implements IDatabaseLockStatementSuppli
                     DatabasePlatformType.MYSQL.type(),
                     DatabasePlatformType.POSTGRE.type(),
                     DatabasePlatformType.GBASE.type(),
+                    DatabasePlatformType.GAUSSDB.type(),
                     DatabasePlatformType.H2.type(),
                     DatabasePlatformType.DM.type(),
                     DatabasePlatformType.KINGBASE.type()
