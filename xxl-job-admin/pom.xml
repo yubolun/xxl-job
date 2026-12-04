@@ -146,6 +146,23 @@
     </dependencies>
 
 	<build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+            </resource>
+            <!-- 随调度中心交付原协议、修改声明和既有分支说明，避免仅交付 JAR 时遗漏。 -->
+            <resource>
+                <directory>${project.basedir}/..</directory>
+                <targetPath>META-INF</targetPath>
+                <filtering>false</filtering>
+                <includes>
+                    <include>LICENSE</include>
+                    <include>NOTICE</include>
+                    <include>README.multiply.md</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
             <!-- 规定java版本等信息，防止每次都要设置jdk版本和编码 -->
             <plugin>

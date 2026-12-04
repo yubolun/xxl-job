@@ -867,3 +867,15 @@ This product is open source and free, and will continue to provide free communit
 - Copyright (c) 2015-present, xuxueli.
 
 产品开源免费，并且将持续提供免费的社区技术支持。个人或企业内部可自由的接入和使用。如有需要可 [邮件联系](https://www.xuxueli.com/page/community.html) 作者免费获取项目授权。
+
+### 修改版本与客户交付
+
+本仓库包含基于 XXL-JOB 及其多数据库适配分支的修改。修改版本声明见 [NOTICE](NOTICE)，既有分支的来源和改造说明见 [README.multiply.md](README.multiply.md)。本修改版本继续依据 GPLv3 授权，保留 [LICENSE](LICENSE) 全文及原有版权、许可和免责声明。
+
+向客户交付 JAR、镜像或部署到客户服务器并使客户取得程序副本时，应按 GPLv3 第 6 条提供对应源码。建议在同一交付下载位置同时提供程序、`LICENSE`、`NOTICE`、`README.multiply.md` 和对应版本的源码包，并明确程序与源码的版本对应关系，源码下载不得另行收费。仅在程序中附带许可文件不等于完成源码交付。
+
+源码包应包含本版本的实际修改、相关模块源码、构建配置，以及构建、安装和运行所需的脚本与说明。交付前应移除真实密码、令牌、私钥、客户数据和运行日志，并提供可填写的配置示例；不要直接把含有敏感配置的工作目录或 Git 历史打包交付。不得仅用上游仓库地址代替本修改版本的源码。
+
+调度中心构建时会将 `LICENSE`、`NOTICE` 和 `README.multiply.md` 复制到 `META-INF/` 资源目录；Spring Boot 可执行 JAR 内也保留在根部的 `META-INF/` 下。使用该 JAR 的镜像也会携带这些文件。交付时仍应在程序包旁提供可直接阅读的许可与修改声明，并记录实际源码包名称或下载地址。
+
+每次交付前，应根据实际修改补充 `NOTICE` 中的修改内容及相关日期，并核对源码与交付程序是否一致。需要新增修改方版权署名时，应使用经确认的实际权利人名称，不覆盖原作者和其他贡献者的声明。
