@@ -1,0 +1,54 @@
+Copyright (c) 2015-present, xuxueli.
+
+Dependencies:
+================================================================
+
+Spring:
+
+  * LICENSE:
+    * http://www.apache.org/licenses/LICENSE-2.0 (Apache License 2.0)
+  * HOMEPAGE:
+    * http://www.springsource.org
+
+Netty:
+
+  * LICENSE:
+    * http://www.apache.org/licenses/LICENSE-2.0 (Apache License 2.0)
+  * HOMEPAGE:
+    * https://github.com/netty/netty
+
+Mybatis:
+
+  * LICENSE:
+    * http://www.apache.org/licenses/LICENSE-2.0 (Apache License 2.0)
+  * HOMEPAGE:
+    * https://mybatis.org/mybatis-3/
+
+SLF4J:
+
+  * LICENSE:
+    * http://www.apache.org/licenses/LICENSE-2.0 (Apache License 2.0)
+  * HOMEPAGE:
+    * http://www.slf4j.org
+
+修改版本声明：
+================================================================
+
+本交付版本是基于 XXL-JOB 及其多数据库适配分支修改的版本。
+原项目与第三方贡献的版权、许可和免责声明继续保留。
+多数据库适配分支的来源与已有改造说明见 README.multiply.md。
+本修改版本依据 GNU General Public License version 3 授权，全文见 LICENSE。
+
+仓库中已有的相关修改记录：
+  * 2025-05-15（29db61e）：调整请求头 XXL-JOB-ACCESS-TOKEN 的验证。
+  * 2025-06-20（c7421c8）：调整任务控制器及权限拦截器，适配银行监测场景。
+上述日期为对应提交的记录日期，不代表全部修改的首次完成日期；
+这些记录不变更原有贡献的版权归属，也不是完整的历史改动清单。
+
+2026-12-04：补充修改版本及源码交付说明，并将 LICENSE、NOTICE 和
+README.multiply.md 纳入调度中心 JAR 的资源中。
+
+源码交付要求：
+交付程序副本时，须按 GPLv3 第 6 条向接收者提供与该程序对应的完整源码
+或符合该条款的源码获取方式，包含本版本的修改及所需的构建、安装脚本。
+仅提供上游源码地址或本声明不能替代上述要求。
