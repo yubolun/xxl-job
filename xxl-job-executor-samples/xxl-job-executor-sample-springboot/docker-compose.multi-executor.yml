@@ -1,0 +1,72 @@
+name: xxl-job-multi-executor
+
+x-executor-environment: &executor-environment
+  XXL_JOB_ADMIN_ADDRESSES: "${XXL_JOB_ADMIN_ADDRESSES:-http://host.docker.internal:8888/xxl-job-admin}"
+  XXL_JOB_ADMIN_ACCESSTOKEN: "${XXL_JOB_ADMIN_ACCESSTOKEN:-a3f91c7e8b2d4a609f1e6c0b7d8a52f}"
+  XXL_JOB_EXECUTOR_APPNAME: "${XXL_JOB_EXECUTOR_APPNAME:-xxl-job-executor-multi}"
+  XXL_JOB_EXECUTOR_LOGPATH: "/data/applogs/xxl-job/jobhandler"
+  XXL_JOB_EXECUTOR_LOGRETENTIONDAYS: "30"
+  PARAMS: "--xxl.job.admin.accessToken=${XXL_JOB_ADMIN_ACCESSTOKEN:-a3f91c7e8b2d4a609f1e6c0b7d8a52f}"
+
+x-executor-common: &executor-common
+  image: xxl-job-executor-sample-springboot:multi
+  build:
+    context: .
+    dockerfile: Dockerfile
+  restart: unless-stopped
+  init: true
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  networks:
+    xxl-job-executor-net:
+
+services:
+  executor-1:
+    <<: *executor-common
+    container_name: xxl-job-executor-1
+    environment:
+      <<: *executor-environment
+      XXL_JOB_EXECUTOR_IP: "172.30.0.11"
+      XXL_JOB_EXECUTOR_PORT: "19991"
+      XXL_JOB_EXECUTOR_ADDRESS: "${XXL_JOB_EXECUTOR_ADDRESS_1:-}"
+    ports:
+      - "${XXL_JOB_EXECUTOR_HOST_PORT_1:-19991}:19991"
+    networks:
+      xxl-job-executor-net:
+        ipv4_address: 172.30.0.11
+
+  executor-2:
+    <<: *executor-common
+    container_name: xxl-job-executor-2
+    environment:
+      <<: *executor-environment
+      XXL_JOB_EXECUTOR_IP: "172.30.0.12"
+      XXL_JOB_EXECUTOR_PORT: "19992"
+      XXL_JOB_EXECUTOR_ADDRESS: "${XXL_JOB_EXECUTOR_ADDRESS_2:-}"
+    ports:
+      - "${XXL_JOB_EXECUTOR_HOST_PORT_2:-19992}:19992"
+    networks:
+      xxl-job-executor-net:
+        ipv4_address: 172.30.0.12
+
+  executor-3:
+    <<: *executor-common
+    container_name: xxl-job-executor-3
+    environment:
+      <<: *executor-environment
+      XXL_JOB_EXECUTOR_IP: "172.30.0.13"
+      XXL_JOB_EXECUTOR_PORT: "19993"
+      XXL_JOB_EXECUTOR_ADDRESS: "${XXL_JOB_EXECUTOR_ADDRESS_3:-}"
+    ports:
+      - "${XXL_JOB_EXECUTOR_HOST_PORT_3:-19993}:19993"
+    networks:
+      xxl-job-executor-net:
+        ipv4_address: 172.30.0.13
+
+networks:
+  xxl-job-executor-net:
+    name: xxl-job-executor-net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

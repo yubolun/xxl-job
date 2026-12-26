@@ -13,7 +13,7 @@
     <!-- 所有日志文件总大小 -->
     <property scope="local" name="log.total.size" value="${logback.app.log.total.size:-2048MB}"/>
     <!-- 日志的存放路径 -->
-    <property scope="local" name="log.dir.name" value="${logback.app.log.dir.name:-logs}"/>
+    <property scope="local" name="log.dir.name" value="${logback.app.log.dir.name:-/Users/ybl/Document/log/xxl-job}"/>
 
     <!-- 载入默认配置 -->
     <include resource="logback/logback-conf.xml"/>

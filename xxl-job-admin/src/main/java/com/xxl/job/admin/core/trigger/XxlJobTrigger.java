@@ -133,11 +133,11 @@ public class XxlJobTrigger {
         triggerParam.setJobId(jobInfo.getId());
         triggerParam.setExecutorHandler(jobInfo.getExecutorHandler());
         String executorParams = jobInfo.getExecutorParam();
-        if (StringUtils.hasText(jobInfo.getSubId())) {
-            String subId = jobInfo.getSubId().replace("\\", "\\\\").replace("\"", "\\\"");
-            String param = (executorParams != null) ? executorParams.replace("\\", "\\\\").replace("\"", "\\\"") : "";
-            executorParams = "{\"subId\":\"" + subId + "\",\"param\":\"" + param + "\"}";
-        }
+//        if (StringUtils.hasText(jobInfo.getSubId())) {
+//            String subId = jobInfo.getSubId().replace("\\", "\\\\").replace("\"", "\\\"");
+//            String param = (executorParams != null) ? executorParams.replace("\\", "\\\\").replace("\"", "\\\"") : "";
+//            executorParams = "{\"subId\":\"" + subId + "\",\"param\":\"" + param + "\"}";
+//        }
         triggerParam.setExecutorParams(executorParams);
         triggerParam.setExecutorBlockStrategy(jobInfo.getExecutorBlockStrategy());
         triggerParam.setExecutorTimeout(jobInfo.getExecutorTimeout());
