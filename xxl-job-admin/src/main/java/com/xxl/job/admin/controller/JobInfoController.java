@@ -94,9 +94,9 @@ public class JobInfoController {
 										@RequestParam("triggerStatus") int triggerStatus,
 										@RequestParam("jobDesc") String jobDesc,
 										@RequestParam("executorHandler") String executorHandler,
-										@RequestParam("author") String author) {
+										@RequestParam("author") String author,
+										@RequestParam(value = "subId", required = false) String subId) {
 
-		return xxlJobService.pageList(start, length, jobGroup, triggerStatus, jobDesc, executorHandler, author);
 		XxlJobUser loginUser = PermissionInterceptor.getLoginUser(request);
 		List<String> subIdList;
 		if (StringUtils.hasText(subId)) {
@@ -106,6 +106,7 @@ public class JobInfoController {
 		}
 		return xxlJobService.pageList(start, length, jobGroup, triggerStatus, jobDesc, executorHandler, author, subIdList);
 	}
+
 
 	@RequestMapping("/add")
 	@ResponseBody

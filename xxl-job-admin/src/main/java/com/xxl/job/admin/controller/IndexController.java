@@ -97,7 +97,6 @@ public class IndexController {
 			modelAndView.setView(new RedirectView("/",true,false));
 			return modelAndView;
 		}
-		return new ModelAndView("login");
 		if (StringUtils.hasText(auto)) {
 			auto = auto.replace(" ", "+");
 			try {
@@ -115,6 +114,7 @@ public class IndexController {
 		modelAndView.setViewName("login");
 		return modelAndView;
 	}
+
 
 
 	@RequestMapping(value="spk", method=RequestMethod.POST)

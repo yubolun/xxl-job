@@ -54,7 +54,7 @@ public class JobLogReportHelper {
 
                             Date todayFrom = Date.from(
                                     itemDay.atZone(ZoneId.systemDefault())
-                                    .toInstant()
+                                            .toInstant()
                             );
 
                             itemDay = itemDay.plusDays(1)
@@ -73,29 +73,12 @@ public class JobLogReportHelper {
                             xxlJobLogReport.setFailCount(0);
 
                             LogReportDto triggerCountMap = XxlJobAdminConfig.getAdminConfig().getXxlJobLogDao().findLogReport(todayFrom, todayTo, null);
-                            Map<String, Object> countMap = XxlJobAdminConfig.getAdminConfig().getXxlJobLogDao().findLogReport(todayFrom, todayTo);
 
-                            if(countMap!=null){
-                                String[] names={"triggerDayCount","triggerDayCountRunning","triggerDayCountSuc"};
-                                for (Map.Entry<String, Object> entry : countMap.entrySet()) {
-                                    boolean isFind=false;
-                                    for (String name : names) {
-                                        if(name.equalsIgnoreCase(entry.getKey())){
-                                            triggerCountMap.put(name,entry.getValue());
-                                            isFind=true;
-                                            break;
-                                        }
-                                    }
-                                    if(!isFind){
-                                        triggerCountMap.put(entry.getKey(), entry.getValue());
-                                    }
-                                }
-                            }
 
-                            if (triggerCountMap!=null && !triggerCountMap.isEmpty()) {
-                                int triggerDayCount = triggerCountMap.containsKey("triggerDayCount")?Integer.valueOf(String.valueOf(triggerCountMap.get("triggerDayCount"))):0;
-                                int triggerDayCountRunning = triggerCountMap.containsKey("triggerDayCountRunning")?Integer.valueOf(String.valueOf(triggerCountMap.get("triggerDayCountRunning"))):0;
-                                int triggerDayCountSuc = triggerCountMap.containsKey("triggerDayCountSuc")?Integer.valueOf(String.valueOf(triggerCountMap.get("triggerDayCountSuc"))):0;
+                            if (triggerCountMap!=null) {
+                                int triggerDayCount = triggerCountMap.getTriggerDayCount();
+                                int triggerDayCountRunning = triggerCountMap.getTriggerDayCountRunning();
+                                int triggerDayCountSuc = triggerCountMap.getTriggerDayCountSuc();
                                 int triggerDayCountFail = triggerDayCount - triggerDayCountRunning - triggerDayCountSuc;
 
                                 xxlJobLogReport.setRunningCount(triggerDayCountRunning);
@@ -164,6 +147,7 @@ public class JobLogReportHelper {
         logrThread.setName("xxl-job, admin JobLogReportHelper");
         logrThread.start();
     }
+
 
     public void toStop(){
         toStop = true;

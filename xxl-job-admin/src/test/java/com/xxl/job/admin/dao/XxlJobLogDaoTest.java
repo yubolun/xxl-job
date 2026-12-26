@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import javax.annotation.Resource;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -18,8 +20,8 @@ public class XxlJobLogDaoTest {
     @Test
     public void test(){
         PageDto page=PageDto.of(0/10+1,10);
-        List<XxlJobLog> list = xxlJobLogDao.pageList(page, 1, 1, null, null, 1);
-        int list_count = xxlJobLogDao.pageListCount(1, 1, null, null, 1);
+        List<XxlJobLog> list = xxlJobLogDao.pageList(page, 1, 1, null, null, 1,Collections.singletonList(""));
+        int list_count = xxlJobLogDao.pageListCount(1, 1, null, null, 1, Collections.singletonList(""));
 
         XxlJobLog log = new XxlJobLog();
         log.setJobGroup(1);

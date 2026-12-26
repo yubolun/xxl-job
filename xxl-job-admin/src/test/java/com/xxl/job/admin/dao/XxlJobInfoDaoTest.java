@@ -10,6 +10,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import javax.annotation.Resource;
+import java.time.LocalTime;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -23,8 +25,8 @@ public class XxlJobInfoDaoTest {
 	@Test
 	public void pageList(){
 		PageDto page=PageDto.of(0/20+1,20);
-		List<XxlJobInfo> list = xxlJobInfoDao.pageList(page, 0, -1, null, null, null);
-		int list_count = xxlJobInfoDao.pageListCount( 0, -1, null, null, null);
+		List<XxlJobInfo> list = xxlJobInfoDao.pageList(page, new Date(),0, -1, null, null, null, Collections.singletonList(""));
+		int list_count = xxlJobInfoDao.pageListCount( new Date(),0, -1, null, null, null,Collections.singletonList(""));
 
 		logger.info("", list);
 		logger.info("", list_count);
