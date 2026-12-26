@@ -39,6 +39,16 @@
 	                  	</select>
 	              	</div>
 	            </div>
+				<#if subSystems?? && subSystems?has_content>
+				<div class="col-xs-2">
+					<div class="input-group">
+						<span class="input-group-addon">子系统</span>
+						<select class="form-control" id="subIdFilter" >
+							<option value="" >${I18n.system_all}</option>
+						</select>
+					</div>
+				</div>
+				</#if>
 	            <div class="col-xs-2">
 	              	<div class="input-group">
 	                	<span class="input-group-addon">${I18n.jobinfo_job}</span>
@@ -48,7 +58,7 @@
 	              	</div>
 	            </div>
 
-                <div class="col-xs-2">
+                <div class="col-xs-<#if subSystems?? && subSystems?has_content>1<#else>2</#if>">
                     <div class="input-group">
                         <span class="input-group-addon">${I18n.joblog_status}</span>
                         <select class="form-control" id="logStatus" >
@@ -60,7 +70,7 @@
                     </div>
                 </div>
 
-	            <div class="col-xs-4">
+	            <div class="col-xs-<#if subSystems?? && subSystems?has_content>3<#else>4</#if>">
               		<div class="input-group">
                 		<span class="input-group-addon">
 	                  		${I18n.joblog_field_triggerTime}
@@ -177,6 +187,20 @@
 <!-- daterangepicker -->
 <script src="${request.contextPath}/static/adminlte/bower_components/moment/moment.min.js"></script>
 <script src="${request.contextPath}/static/adminlte/bower_components/bootstrap-daterangepicker/daterangepicker.js"></script>
+<script>
+var subSystemsData = [];
+<#if subSystems?? && subSystems?has_content>
+try {
+	subSystemsData = JSON.parse('${subSystems?js_string}');
+	$('#subIdFilter').each(function() {
+		var $sel = $(this);
+		$.each(subSystemsData, function(i, item) {
+			$sel.append('<option value="' + item.id + '">' + item.name + '</option>');
+		});
+	});
+} catch(e) {}
+</#if>
+</script>
 <script src="${request.contextPath}/static/js/joblog.index.1.js"></script>
 </body>
 </html>

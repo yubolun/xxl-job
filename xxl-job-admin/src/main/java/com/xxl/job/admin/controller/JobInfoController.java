@@ -13,6 +13,7 @@ import com.xxl.job.admin.core.thread.JobScheduleHelper;
 import com.xxl.job.admin.core.util.I18nUtil;
 import com.xxl.job.admin.dao.XxlJobGroupDao;
 import com.xxl.job.admin.dao.XxlJobUserDao;
+import com.xxl.job.admin.platform.data.LogBatchOperateDto;
 import com.xxl.job.admin.service.XxlJobService;
 import com.xxl.job.core.biz.model.ReturnT;
 import com.xxl.job.core.enums.ExecutorBlockStrategyEnum;
@@ -26,6 +27,9 @@ import org.springframework.ui.Model;
 import org.springframework.util.DigestUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -73,12 +77,18 @@ public class JobInfoController {
 		model.addAttribute("JobGroupList", jobGroupList);
 		model.addAttribute("jobGroup", jobGroup);
 
+		XxlJobUser loginUser = PermissionInterceptor.getLoginUser(request);
+		if (loginUser != null && org.springframework.util.StringUtils.hasText(loginUser.getSubSystems())) {
+			model.addAttribute("subSystems", loginUser.getSubSystems());
+		}
+
 		return "jobinfo/jobinfo.index";
 	}
 
 	@RequestMapping("/pageList")
 	@ResponseBody
-	public Map<String, Object> pageList(@RequestParam(value = "start", required = false, defaultValue = "0") int start,
+	public Map<String, Object> pageList(HttpServletRequest request,
+										@RequestParam(value = "start", required = false, defaultValue = "0") int start,
 										@RequestParam(value = "length", required = false, defaultValue = "10") int length,
 										@RequestParam("jobGroup") int jobGroup,
 										@RequestParam("triggerStatus") int triggerStatus,
@@ -87,6 +97,14 @@ public class JobInfoController {
 										@RequestParam("author") String author) {
 
 		return xxlJobService.pageList(start, length, jobGroup, triggerStatus, jobDesc, executorHandler, author);
+		XxlJobUser loginUser = PermissionInterceptor.getLoginUser(request);
+		List<String> subIdList;
+		if (StringUtils.hasText(subId)) {
+			subIdList = Collections.singletonList(subId);
+		} else {
+			subIdList = loginUser.getSubIdList();
+		}
+		return xxlJobService.pageList(start, length, jobGroup, triggerStatus, jobDesc, executorHandler, author, subIdList);
 	}
 
 	@RequestMapping("/add")
@@ -193,4 +211,12 @@ public class JobInfoController {
 
 	}
 
+	@RequestMapping("/batch-operate")
+	@ResponseBody
+	public ReturnT<String> batchOperate(HttpServletRequest request, LogBatchOperateDto operateDto) {
+
+		// opt
+		XxlJobUser loginUser = PermissionInterceptor.getLoginUser(request);
+		return xxlJobService.batchOperate(operateDto, loginUser);
+	}
 }

@@ -1,6 +1,7 @@
 package com.xxl.job.admin.dao;
 
 import com.xxl.job.admin.core.model.XxlJobLog;
+import com.xxl.job.admin.platform.data.LogReportDto;
 import com.xxl.job.admin.platform.pageable.data.PageDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -22,13 +23,15 @@ public interface XxlJobLogDao {
 									@Param("jobId") int jobId,
 									@Param("triggerTimeStart") Date triggerTimeStart,
 									@Param("triggerTimeEnd") Date triggerTimeEnd,
-									@Param("logStatus") int logStatus);
+									@Param("logStatus") int logStatus,
+									@Param("subIdList") List<String> subIdList);
 	public int pageListCount(
 							 @Param("jobGroup") int jobGroup,
 							 @Param("jobId") int jobId,
 							 @Param("triggerTimeStart") Date triggerTimeStart,
 							 @Param("triggerTimeEnd") Date triggerTimeEnd,
-							 @Param("logStatus") int logStatus);
+							 @Param("logStatus") int logStatus,
+							 @Param("subIdList") List<String> subIdList);
 
 	public XxlJobLog load(@Param("id") long id);
 
@@ -40,8 +43,11 @@ public interface XxlJobLogDao {
 
 	public int delete(@Param("jobId") int jobId);
 
-	public Map<String, Object> findLogReport(@Param("from") Date from,
-											 @Param("to") Date to);
+	public LogReportDto findLogReport(@Param("from") Date from,
+									  @Param("to") Date to,
+									  @Param("subIdList") List<String> subIdList);
+
+	public LogReportDto findLogReportTotal(@Param("subIdList") List<String> subIdList);
 
 	public List<Long> findClearLogIds(@Param("jobGroup") int jobGroup,
 									  @Param("jobId") int jobId,

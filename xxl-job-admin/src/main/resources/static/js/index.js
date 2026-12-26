@@ -40,6 +40,30 @@ $(function () {
     });
     freshChartDate(rangesConf[I18n.daterangepicker_ranges_recent_week][0], rangesConf[I18n.daterangepicker_ranges_recent_week][1]);
 
+    // sub-system filter
+    $('#subSystemFilter').on('change', function() {
+        var picker = $('#filterTime').data('daterangepicker');
+        freshChartDate(picker.startDate, picker.endDate);
+        freshDashboardInfo();
+    });
+
+    function freshDashboardInfo() {
+        var filterSubId = $('#subSystemFilter').length ? $('#subSystemFilter').val() : '';
+        $.ajax({
+            type : 'POST',
+            url : base_url + '/dashboardInfo',
+            data : { 'subId': filterSubId },
+            dataType : "json",
+            success : function(data){
+                if (data.code == 200) {
+                    $('#jobInfoCount').text(data.content.jobInfoCount);
+                    $('#jobLogCount').text(data.content.jobLogCount);
+                    $('#executorCount').text(data.content.executorCount);
+                }
+            }
+        });
+    }
+
     /**
      * fresh Chart Date
      *
@@ -47,12 +71,14 @@ $(function () {
      * @param endDate
      */
     function freshChartDate(startDate, endDate) {
+        var filterSubId = $('#subSystemFilter').length ? $('#subSystemFilter').val() : '';
         $.ajax({
             type : 'POST',
             url : base_url + '/chartInfo',
             data : {
                 'startDate':startDate.format('YYYY-MM-DD HH:mm:ss'),
-                'endDate':endDate.format('YYYY-MM-DD HH:mm:ss')
+                'endDate':endDate.format('YYYY-MM-DD HH:mm:ss'),
+                'subId': filterSubId
             },
             dataType : "json",
             success : function(data){

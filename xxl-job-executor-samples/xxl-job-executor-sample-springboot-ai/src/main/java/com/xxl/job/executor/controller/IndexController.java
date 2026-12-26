@@ -79,6 +79,7 @@ public class IndexController {
 
     // --------------------------------- dify workflow ---------------------------------
 
+    // dify config sample
     @Value("${dify.api-key}")
     private String apiKey;
     @Value("${dify.base-url}")

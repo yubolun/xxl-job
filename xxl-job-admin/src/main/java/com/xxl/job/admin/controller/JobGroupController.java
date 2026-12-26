@@ -1,8 +1,10 @@
 package com.xxl.job.admin.controller;
 
 import com.xxl.job.admin.controller.annotation.PermissionLimit;
+import com.xxl.job.admin.controller.interceptor.PermissionInterceptor;
 import com.xxl.job.admin.core.model.XxlJobGroup;
 import com.xxl.job.admin.core.model.XxlJobRegistry;
+import com.xxl.job.admin.core.model.XxlJobUser;
 import com.xxl.job.admin.core.util.I18nUtil;
 import com.xxl.job.admin.dao.XxlJobGroupDao;
 import com.xxl.job.admin.dao.XxlJobInfoDao;
@@ -184,10 +186,16 @@ public class JobGroupController {
 	@RequestMapping("/remove")
 	@ResponseBody
 	@PermissionLimit(adminuser = true)
-	public ReturnT<String> remove(@RequestParam("id") int id){
+	public ReturnT<String> remove(@RequestParam("id") int id, HttpServletRequest request){
 
 		// valid
-		int count = xxlJobInfoDao.pageListCount( id, -1,  null, null, null);
+		long ts = System.currentTimeMillis();
+		long newestTriggerTs = ts - TimeUnit.MINUTES.toMillis(30);
+		Date newestTriggerTime=new Date(newestTriggerTs);
+
+		XxlJobUser loginUser = PermissionInterceptor.getLoginUser(request);
+
+		int count = xxlJobInfoDao.pageListCount(newestTriggerTime, id, -1, null, null, null, loginUser.getSubIdList());
 		if (count > 0) {
 			return new ReturnT<String>(500, I18nUtil.getString("jobgroup_del_limit_0") );
 		}

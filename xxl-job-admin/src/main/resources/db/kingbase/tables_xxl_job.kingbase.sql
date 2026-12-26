@@ -7,6 +7,7 @@
 CREATE TABLE xxl_job_info
 (
     id                        serial      NOT NULL ,
+    sub_id                  varchar(255) NOT NULL,
     job_group                 integer      NOT NULL ,
     job_desc                  varchar(255) NOT NULL,
     add_time                  timestamp              ,
@@ -92,7 +93,7 @@ create index idx_xxl_job_log_handle_code on xxl_job_log (handle_code)
 create index idx_xxl_job_log_jobid_jobgroup on xxl_job_log (job_id,job_group)
 ;
 
-create index idx_xxl_job_log_job_id on xxl_job_log (job_id)
+create index idx_xxl_job_log_job_id on xxl_job_log (job_id desc,id desc)
 ;
 
 
@@ -264,7 +265,9 @@ VALUES (3, 2, 'Dify示例任务', now(), now(), 'XXL', '', 'NONE', '',
     "inputs":{
         "input":"查询班级各学科前三名"
     },
-    "user": "xxl-job"
+    "user": "xxl-job",
+    "baseUrl": "http://localhost/v1",
+    "apiKey": "app-OUVgNUOQRIMokfmuJvBJoUTN"
 }', 'SERIAL_EXECUTION', 0, 0, 'BEAN', '', 'GLUE代码初始化',
         now(), '');
 

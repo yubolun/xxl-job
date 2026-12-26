@@ -3,9 +3,11 @@ package com.xxl.job.admin.service;
 
 import com.xxl.job.admin.core.model.XxlJobInfo;
 import com.xxl.job.admin.core.model.XxlJobUser;
+import com.xxl.job.admin.platform.data.LogBatchOperateDto;
 import com.xxl.job.core.biz.model.ReturnT;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -26,7 +28,7 @@ public interface XxlJobService {
 	 * @param author
 	 * @return
 	 */
-	public Map<String, Object> pageList(int start, int length, int jobGroup, int triggerStatus, String jobDesc, String executorHandler, String author);
+	public Map<String, Object> pageList(int start, int length, int jobGroup, int triggerStatus, String jobDesc, String executorHandler, String author, List<String> subIdList);
 
 	/**
 	 * add job
@@ -84,7 +86,7 @@ public interface XxlJobService {
 	 *
 	 * @return
 	 */
-	public Map<String,Object> dashboardInfo();
+	public Map<String,Object> dashboardInfo(List<String> subIdList);
 
 	/**
 	 * chart info
@@ -93,6 +95,7 @@ public interface XxlJobService {
 	 * @param endDate
 	 * @return
 	 */
-	public ReturnT<Map<String,Object>> chartInfo(Date startDate, Date endDate);
+	public ReturnT<Map<String,Object>> chartInfo(Date startDate, Date endDate, List<String> subIdList);
 
+    public ReturnT<String> batchOperate(LogBatchOperateDto operateDto, XxlJobUser loginUser);
 }

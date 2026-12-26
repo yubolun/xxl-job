@@ -42,8 +42,8 @@
         #{glueType,jdbcType=VARCHAR},
         #{glueSource,jdbcType=VARCHAR},
         #{glueRemark,jdbcType=VARCHAR},
-        #{addTime,jdbcType=DATE},
-        #{updateTime,jdbcType=DATE}
+        #{addTime,jdbcType=TIMESTAMP},
+        #{updateTime,jdbcType=TIMESTAMP}
         )
     </insert>
 
@@ -64,7 +64,7 @@
                                        FROM XXL_JOB_LOGGLUE
                                        WHERE "JOB_ID" = #{jobId,jdbcType=NUMERIC}
                                        ORDER BY UPDATE_TIME desc) p
-                                 where ROENUM &lt;= #{limit,jdbcType=NUMERIC}) t1)
+                                 where ROWNUM &lt;= #{limit,jdbcType=NUMERIC}) t1)
           AND "JOB_ID" = #{jobId,jdbcType=NUMERIC}
     </delete>
 

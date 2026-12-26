@@ -10,6 +10,7 @@ SET NAMES utf8mb4;
 CREATE TABLE `xxl_job_info`
 (
     `id`                        int(11)      NOT NULL AUTO_INCREMENT,
+    `sub_id`                    varchar(255) DEFAULT NULL COMMENT '子系统id',
     `job_group`                 int(11)      NOT NULL COMMENT '执行器主键ID',
     `job_desc`                  varchar(255) NOT NULL,
     `add_time`                  datetime              DEFAULT NULL,
@@ -59,7 +60,7 @@ CREATE TABLE `xxl_job_log`
     KEY `I_trigger_time` (`trigger_time`),
     KEY `I_handle_code` (`handle_code`),
     KEY `I_jobid_jobgroup` (`job_id`,`job_group`),
-    KEY `I_job_id` (`job_id`)
+    KEY `I_job_id` (`job_id` desc,`id` desc)
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4;
 
@@ -172,7 +173,9 @@ VALUES (3, 2, 'Dify示例任务', now(), now(), 'XXL', '', 'NONE', '',
     "inputs":{
         "input":"查询班级各学科前三名"
     },
-    "user": "xxl-job"
+    "user": "xxl-job",
+    "baseUrl": "http://localhost/v1",
+    "apiKey": "app-OUVgNUOQRIMokfmuJvBJoUTN"
 }', 'SERIAL_EXECUTION', 0, 0, 'BEAN', '', 'GLUE代码初始化',
         now(), '');
 

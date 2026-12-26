@@ -33,6 +33,8 @@
 
 		<result column="CHILD_JOBID" property="childJobId" />
 
+		<result column="SUB_ID" property="subId" />
+
 		<result column="TRIGGER_STATUS" property="triggerStatus" />
 		<result column="TRIGGER_LAST_TIME" property="triggerLastTime" />
 		<result column="TRIGGER_NEXT_TIME" property="triggerNextTime" />
@@ -64,6 +66,7 @@
 		t."GLUE_REMARK",
 		t."GLUE_UPDATETIME",
 		t."CHILD_JOBID",
+		t."SUB_ID",
 		t."TRIGGER_STATUS",
 		t."TRIGGER_LAST_TIME",
 		t."TRIGGER_NEXT_TIME",
@@ -84,6 +87,9 @@
 			WHERE "ID" IN (
 				SELECT MAX("ID") AS MAX_ID
 				FROM "XXL_JOB_LOG" b
+				<if test="newestTriggerTime != null">
+				WHERE "TRIGGER_TIME" >= #{newestTriggerTime,jdbcType=TIMESTAMP}
+				</if>
 				GROUP BY "JOB_ID"
 			)
 		) b ON t."ID"=b."JOB_ID"
@@ -103,8 +109,28 @@
 			<if test="author != null and author != ''">
 				AND t."AUTHOR" like CONCAT(CONCAT('%', #{author}), '%')
 			</if>
+			<if test="subIdList != null and subIdList.size() > 0">
+				AND t."SUB_ID" IN
+				<foreach item="item" collection="subIdList" open="(" separator="," close=")">#{item}</foreach>
+			</if>
 		</where>
 	</sql>
+
+	<select id="newestJobExecuteStatusList" resultMap="XxlJobInfo">
+		SELECT
+			"JOB_ID" as "ID","TRIGGER_TIME" AS "NEWEST_TRIGGER_TIME",
+			CASE WHEN "HANDLE_CODE" =200 THEN 1
+				 WHEN "TRIGGER_CODE" NOT IN (0,200) OR "HANDLE_CODE" NOT IN (0,200) THEN 2
+				 WHEN "TRIGGER_CODE" =200 AND "HANDLE_CODE" =0 THEN 3
+				 ELSE -1
+				END AS "NEWEST_LOG_STATUS"
+		FROM "XXL_JOB_LOG"
+		WHERE "ID" IN (
+			SELECT MAX("ID") AS MAX_ID
+			FROM "XXL_JOB_LOG" b
+			GROUP BY "JOB_ID"
+		)
+	</select>
 
 	<select id="pageList" parameterType="java.util.HashMap" resultMap="XxlJobInfo">
 		SELECT <include refid="Base_Column_List" />
@@ -143,6 +169,7 @@
 			"GLUE_REMARK",
 			"GLUE_UPDATETIME",
 			"CHILD_JOBID",
+			"SUB_ID",
 			"TRIGGER_STATUS",
 			"TRIGGER_LAST_TIME",
 			"TRIGGER_NEXT_TIME",
@@ -168,6 +195,7 @@
 			#{glueRemark},
 			#{glueUpdatetime},
 			#{childJobId},
+			#{subId},
 			#{triggerStatus},
 			#{triggerLastTime},
 			#{triggerNextTime},
@@ -199,8 +227,8 @@
 			"EXECUTOR_HANDLER" = #{executorHandler},
 			"EXECUTOR_PARAM" = #{executorParam},
 			"EXECUTOR_BLOCK_STRATEGY" = #{executorBlockStrategy},
-			"EXECUTOR_TIMEOUT" = ${executorTimeout},
-			"EXECUTOR_FAIL_RETRY_COUNT" = ${executorFailRetryCount},
+			"EXECUTOR_TIMEOUT" = #{executorTimeout},
+			"EXECUTOR_FAIL_RETRY_COUNT" = #{executorFailRetryCount},
 			"GLUE_TYPE" = #{glueType},
 			"GLUE_SOURCE" = #{glueSource},
 			"GLUE_REMARK" = #{glueRemark},
@@ -251,5 +279,56 @@
 		WHERE "ID" = #{id}
 		  AND "TRIGGER_STATUS" = 1
 	</update>
+
+	<sql id="batchCondition">
+		<choose>
+			<when test="post.operGroupIds!=null and !post.operGroupIds.isEmpty()">
+				and "JOB_GROUP" in
+				<foreach collection="post.operGroupIds" item="item" open="(" separator="," close=")">
+					#{item,jdbcType=NUMERIC}
+				</foreach>
+			</when>
+			<otherwise>
+				and "ID" > 0
+			</otherwise>
+		</choose>
+		<if test="post.triggerStatus!=null">
+			and "TRIGGER_STATUS"=#{post.triggerStatus,jdbcType=NUMERIC}
+		</if>
+		<if test="post.jobDesc!=null and post.jobDesc!=''">
+			and "JOB_DESC" like #{post.jobDesc,jdbcType=VARCHAR}
+		</if>
+		<if test="post.executorHandler!=null and post.executorHandler!=''">
+			and "EXECUTOR_HANDLER" like #{post.executorHandler,jdbcType=VARCHAR}
+		</if>
+		<if test="post.author!=null and post.author!=''">
+			and "AUTHOR" like #{post.author,jdbcType=VARCHAR}
+		</if>
+	</sql>
+	<update id="batchChangeTriggerStatus">
+		update "XXL_JOB_INFO"
+		set "TRIGGER_STATUS"=#{triggerStatus,jdbcType=NUMERIC}
+		where
+		<trim prefixOverrides="and|or">
+			<include refid="batchCondition"></include>
+		</trim>
+	</update>
+	<update id="batchUpdateScheduleConf">
+		update "XXL_JOB_INFO"
+		set
+		<trim prefixOverrides="," suffixOverrides=",">
+			<if test="post.scheduleType!=null and post.scheduleType!=''">
+				"SCHEDULE_TYPE"=#{post.scheduleType,jdbcType=VARCHAR},
+			</if>
+			<if test="post.scheduleConf!=null and post.scheduleConf!=''">
+				"SCHEDULE_CONF"=#{post.scheduleConf,jdbcType=VARCHAR},
+			</if>
+		</trim>
+		where
+		<trim prefixOverrides="and|or">
+			<include refid="batchCondition"></include>
+		</trim>
+	</update>
+
 
 </mapper>

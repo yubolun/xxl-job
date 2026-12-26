@@ -21,10 +21,14 @@ import javax.script.ScriptException;
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.AbstractMap;
+import java.util.Base64;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * @author xuxueli 2019-05-04 22:13:264
@@ -42,6 +46,12 @@ public class LoginService {
     public static final String KEY_PAIR_PATH=SecurityContext.STORE_PATH+"/token.pk";
 
     public static final SecureRandom RANDOM=new SecureRandom();
+
+    private static final com.fasterxml.jackson.core.type.TypeReference<List<Map<String, String>>> SUB_SYSTEM_LIST_TYPE =
+            new com.fasterxml.jackson.core.type.TypeReference<List<Map<String, String>>>() {};
+
+    private static final com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>> AUTO_LOGIN_TYPE =
+            new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {};
 
     private final Keypair keypair;
     {
@@ -140,7 +150,7 @@ public class LoginService {
 
     // ---------------------- login tool, with cookie and db ----------------------
 
-    public ReturnT<String> login(HttpServletRequest request, HttpServletResponse response, String username, String password, boolean ifRemember) throws ScriptException {
+    public ReturnT<String> login(HttpServletRequest request, HttpServletResponse response, String username, String password, boolean ifRemember, String subId, String subSystems) throws ScriptException {
 
         // param
         if (!StringUtils.hasText(username) || !StringUtils.hasText(password)){
@@ -156,6 +166,8 @@ public class LoginService {
             return new ReturnT<String>(500, I18nUtil.getString("login_param_unvalid"));
         }
 
+        xxlJobUser.setSubId(subId);
+        xxlJobUser.setSubSystems(subSystems);
         String token = makeToken(xxlJobUser,ifRemember);
 
         String webToken=(ifRemember?"y":"n")+"."+token;
@@ -164,6 +176,92 @@ public class LoginService {
         response.setHeader(LOGIN_API_TOKEN_HEADER,token);
         response.setHeader(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS,LOGIN_API_TOKEN_HEADER);
         return ReturnT.SUCCESS;
+    }
+
+    public boolean autoLogin(HttpServletRequest request, HttpServletResponse response, String auto) throws ScriptException {
+        String decoded;
+        try {
+            decoded = new String(Base64.getDecoder().decode(auto), StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+
+        Map<String, Object> autoData;
+        try {
+            autoData = JacksonUtil.getInstance().readValue(decoded, AUTO_LOGIN_TYPE);
+
+            long time = Long.parseLong(autoData.get("time").toString());
+            long nowTime = System.currentTimeMillis();
+            //3分钟有效期
+            if(nowTime-time> (3*60*1000)){
+                return false;
+            }
+        } catch (Exception e) {
+            return false;
+        }
+        if (autoData == null) {
+            return false;
+        }
+
+        String username = (String) autoData.get("username");
+        if (!StringUtils.hasText(username)) {
+            return false;
+        }
+
+        @SuppressWarnings("unchecked")
+        List<Map<String, String>> subSystemList = (List<Map<String, String>>) autoData.get("subSystem");
+        if (subSystemList == null || subSystemList.isEmpty()) {
+            return false;
+        }
+
+        String subId = subSystemList.stream()
+                .map(m -> m.get("id"))
+                .collect(Collectors.joining(","));
+        String subSystemsJson = JacksonUtil.writeValueAsString(subSystemList);
+
+        XxlJobUser loginUser = xxlJobUserDao.loadByUserName(username);
+        if (loginUser == null) {
+            XxlJobUser newUser = new XxlJobUser();
+            newUser.setUsername(username);
+            newUser.setPassword(SecurityContext.getInstance().encodePassword(""));
+            newUser.setRole(1);
+            newUser.setPermission("");
+            xxlJobUserDao.save(newUser);
+            loginUser = xxlJobUserDao.loadByUserName(username);
+            if (loginUser == null) {
+                return false;
+            }
+        }
+
+        loginUser.setSubId(subId);
+        loginUser.setSubSystems(subSystemsJson);
+        String token = makeToken(loginUser, false);
+
+        String webToken = "n." + token;
+        CookieUtil.set(response, LOGIN_IDENTITY_KEY, webToken, false);
+        response.setHeader(LOGIN_API_TOKEN_HEADER, token);
+        response.setHeader(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, LOGIN_API_TOKEN_HEADER);
+        return true;
+    }
+
+    public String parseAutoSubSystems(String auto) {
+        if (!StringUtils.hasText(auto)) {
+            return null;
+        }
+        try {
+            String decoded = new String(Base64.getDecoder().decode(auto), StandardCharsets.UTF_8);
+            Map<String, Object> autoData = JacksonUtil.getInstance().readValue(decoded, AUTO_LOGIN_TYPE);
+            if (autoData == null) {
+                return null;
+            }
+            Object subSystem = autoData.get("subSystem");
+            if (subSystem == null) {
+                return null;
+            }
+            return JacksonUtil.writeValueAsString(subSystem);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /**
@@ -228,6 +326,8 @@ public class LoginService {
                 XxlJobUser dbUser = xxlJobUserDao.loadByUserName(cookieUser.getUsername());
                 if (dbUser != null) {
                     dbUser.setPassword(null);
+                    dbUser.setSubId(cookieUser.getSubId());
+                    dbUser.setSubSystems(cookieUser.getSubSystems());
                     return dbUser;
                 }
             }

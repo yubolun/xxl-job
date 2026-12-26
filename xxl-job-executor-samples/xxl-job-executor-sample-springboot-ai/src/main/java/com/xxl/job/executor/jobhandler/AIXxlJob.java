@@ -143,6 +143,11 @@ public class AIXxlJob {
             if (difyParam.getUser() == null) {
                 difyParam.setUser("xxl-job");
             }
+            if (difyParam.getBaseUrl()==null || difyParam.getApiKey()==null) {
+                XxlJobHelper.log("baseUrl or apiKey invalid.");
+                XxlJobHelper.handleFail();
+                return;
+            }
         } catch (Exception e) {
             XxlJobHelper.log(new RuntimeException("DifyParam parse error", e));
             XxlJobHelper.handleFail();
@@ -161,6 +166,7 @@ public class AIXxlJob {
                 .build();
 
         // dify invoke
+        DifyWorkflowClient workflowClient = DifyClientFactory.createWorkflowClient(difyParam.getBaseUrl(), difyParam.getApiKey());
         DifyWorkflowClient workflowClient = DifyClientFactory.createWorkflowClient(baseUrl, apiKey);
         WorkflowRunResponse response = workflowClient.runWorkflow(request);
 
@@ -172,13 +178,25 @@ public class AIXxlJob {
 
         /**
          * 输入参数，允许传入 App 定义的各变量值
+         * dify input, 允许传入 Dify App 定义的各变量值
          */
         private Map<String, Object> inputs;
 
         /**
          * 用户标识
+         * dify user
          */
         private String user;
+
+        /**
+         * dify baseUrl
+         */
+        private String baseUrl;
+
+        /**
+         * dify apiKey
+         */
+        private String apiKey;
 
         public Map<String, Object> getInputs() {
             return inputs;
@@ -196,7 +214,22 @@ public class AIXxlJob {
             this.user = user;
         }
 
-    }
+        public String getBaseUrl() {
+            return baseUrl;
+        }
 
+        public void setBaseUrl(String baseUrl) {
+            this.baseUrl = baseUrl;
+        }
+
+        public String getApiKey() {
+            return apiKey;
+        }
+
+        public void setApiKey(String apiKey) {
+            this.apiKey = apiKey;
+        }
+
+    }
 
 }

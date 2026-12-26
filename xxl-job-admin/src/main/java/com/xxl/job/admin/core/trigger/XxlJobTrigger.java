@@ -1,5 +1,6 @@
 package com.xxl.job.admin.core.trigger;
 
+import com.xxl.job.admin.core.complete.XxlJobCompleter;
 import com.xxl.job.admin.core.conf.XxlJobAdminConfig;
 import com.xxl.job.admin.core.model.XxlJobGroup;
 import com.xxl.job.admin.core.model.XxlJobInfo;
@@ -10,6 +11,8 @@ import com.xxl.job.admin.core.util.I18nUtil;
 import com.xxl.job.core.biz.ExecutorBiz;
 import com.xxl.job.core.biz.model.ReturnT;
 import com.xxl.job.core.biz.model.TriggerParam;
+import com.xxl.job.core.context.XxlJobContext;
+import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.enums.ExecutorBlockStrategyEnum;
 import com.xxl.job.core.util.IpUtil;
 import com.xxl.job.core.util.ThrowableUtil;
@@ -129,7 +132,13 @@ public class XxlJobTrigger {
         TriggerParam triggerParam = new TriggerParam();
         triggerParam.setJobId(jobInfo.getId());
         triggerParam.setExecutorHandler(jobInfo.getExecutorHandler());
-        triggerParam.setExecutorParams(jobInfo.getExecutorParam());
+        String executorParams = jobInfo.getExecutorParam();
+        if (StringUtils.hasText(jobInfo.getSubId())) {
+            String subId = jobInfo.getSubId().replace("\\", "\\\\").replace("\"", "\\\"");
+            String param = (executorParams != null) ? executorParams.replace("\\", "\\\\").replace("\"", "\\\"") : "";
+            executorParams = "{\"subId\":\"" + subId + "\",\"param\":\"" + param + "\"}";
+        }
+        triggerParam.setExecutorParams(executorParams);
         triggerParam.setExecutorBlockStrategy(jobInfo.getExecutorBlockStrategy());
         triggerParam.setExecutorTimeout(jobInfo.getExecutorTimeout());
         triggerParam.setLogId(jobLog.getId());
@@ -139,6 +148,7 @@ public class XxlJobTrigger {
         triggerParam.setGlueUpdatetime(jobInfo.getGlueUpdatetime().getTime());
         triggerParam.setBroadcastIndex(index);
         triggerParam.setBroadcastTotal(total);
+        triggerParam.setSubId(jobInfo.getSubId());
 
         // 3、init address
         String address = null;
@@ -195,7 +205,40 @@ public class XxlJobTrigger {
         //jobLog.setTriggerTime();
         jobLog.setTriggerCode(triggerResult.getCode());
         jobLog.setTriggerMsg(triggerMsgSb.toString());
+
+
+        // 处理因为阻塞策略导致的失败，这里转换为阻塞的状态，而不是直接失败
+        boolean matched=false;
+        if(XxlJobAdminConfig.getAdminConfig().isDiscardLaterAsSuccess()) {
+            if (XxlJobContext.HANDLE_CODE_FAIL == jobLog.getTriggerCode()) {
+                String handleMsg = jobLog.getTriggerMsg();
+                if (handleMsg != null) {
+                    int idx = handleMsg.indexOf("<<<<<<<");
+                    if(idx>=0){
+                        handleMsg=handleMsg.substring(idx);
+                    }
+                    handleMsg=handleMsg.trim();
+                    for (String item : XxlJobCompleter.DISCARD_LATER_MSG_KEYWORDS) {
+                        if (handleMsg.contains(item)) {
+                            jobLog.setTriggerCode(XxlJobContext.HANDLE_CODE_SUCCESS);
+                            matched=true;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
         XxlJobAdminConfig.getAdminConfig().getXxlJobLogDao().updateTriggerInfo(jobLog);
+
+        if(matched){
+            XxlJobLog updInfo=new XxlJobLog();
+            updInfo.setId(jobLog.getId());
+            updInfo.setHandleCode(XxlJobContext.HANDLE_CODE_SUCCESS);
+            updInfo.setHandleMsg("msg: "+ExecutorBlockStrategyEnum.DISCARD_LATER.getTitle());
+            updInfo.setHandleTime(new Date());
+            XxlJobAdminConfig.getAdminConfig().getXxlJobLogDao().updateHandleInfo(updInfo);
+        }
 
         logger.debug(">>>>>>>>>>> xxl-job trigger end, jobId:{}", jobLog.getId());
     }

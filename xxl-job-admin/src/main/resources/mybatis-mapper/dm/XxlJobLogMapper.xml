@@ -29,6 +29,12 @@
 		<result column="GROUP_TITLE" property="groupTitle" />
 	</resultMap>
 
+	<resultMap id="logReportMap" type="com.xxl.job.admin.platform.data.LogReportDto">
+		<result column="TRIGGER_DAY_COUNT" property="triggerDayCount"/>
+		<result column="TRIGGER_DAY_COUNT_RUNNING" property="triggerDayCountRunning"/>
+		<result column="TRIGGER_DAY_COUNT_SUC" property="triggerDayCountSuc"/>
+	</resultMap>
+
 	<sql id="Base_Column_List">
 		t."ID",
 		t."JOB_GROUP",
@@ -83,6 +89,10 @@
 			<if test="logStatus == 3" >
 				AND t."TRIGGER_CODE" = 200
 				AND t."HANDLE_CODE" = 0
+			</if>
+			<if test="subIdList != null and subIdList.size() > 0">
+				AND f."SUB_ID" IN
+				<foreach item="item" collection="subIdList" open="(" separator="," close=")">#{item}</foreach>
 			</if>
 		</where>
 	</sql>
@@ -165,14 +175,34 @@
 		ORDER BY "triggerDay"
     </select>-->
 
-    <select id="findLogReport" resultType="java.util.Map" >
+    <select id="findLogReport" resultMap="logReportMap" >
 		SELECT
-			COUNT("HANDLE_CODE") "triggerDayCount",
-			SUM(CASE WHEN ("TRIGGER_CODE" in (0, 200) and "HANDLE_CODE" = 0) then 1 else 0 end) as "triggerDayCountRunning",
-			SUM(CASE WHEN "HANDLE_CODE" = 200 then 1 else 0 end) as "triggerDayCountSuc"
-		FROM "XXL_JOB_LOG"
-		WHERE "TRIGGER_TIME" BETWEEN #{from} and #{to}
+			COUNT(t."HANDLE_CODE") as "TRIGGER_DAY_COUNT",
+			SUM(CASE WHEN (t."TRIGGER_CODE" in (0, 200) and t."HANDLE_CODE" = 0) then 1 else 0 end) as "TRIGGER_DAY_COUNT_RUNNING",
+			SUM(CASE WHEN t."HANDLE_CODE" = 200 then 1 else 0 end) as "TRIGGER_DAY_COUNT_SUC"
+		FROM "XXL_JOB_LOG" t
+		<if test="subIdList != null and subIdList.size() > 0">
+			LEFT JOIN "XXL_JOB_INFO" f ON t."JOB_ID" = f."ID"
+		</if>
+		WHERE t."TRIGGER_TIME" BETWEEN #{from} and #{to}
+		<if test="subIdList != null and subIdList.size() > 0">
+			AND f."SUB_ID" IN
+			<foreach item="item" collection="subIdList" open="(" separator="," close=")">#{item}</foreach>
+		</if>
     </select>
+
+	<select id="findLogReportTotal" resultMap="logReportMap" >
+		SELECT
+			COUNT(t."HANDLE_CODE") as "TRIGGER_DAY_COUNT",
+			SUM(CASE WHEN (t."TRIGGER_CODE" in (0, 200) and t."HANDLE_CODE" = 0) then 1 else 0 end) as "TRIGGER_DAY_COUNT_RUNNING",
+			SUM(CASE WHEN t."HANDLE_CODE" = 200 then 1 else 0 end) as "TRIGGER_DAY_COUNT_SUC"
+		FROM "XXL_JOB_LOG" t
+		<if test="subIdList != null and subIdList.size() > 0">
+			LEFT JOIN "XXL_JOB_INFO" f ON t."JOB_ID" = f."ID"
+			WHERE f."SUB_ID" IN
+			<foreach item="item" collection="subIdList" open="(" separator="," close=")">#{item}</foreach>
+		</if>
+	</select>
 
 	<select id="findClearLogIds" resultType="long" >
 		SELECT "ID" FROM "XXL_JOB_LOG"

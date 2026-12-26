@@ -33,6 +33,8 @@
 
 		<result column="child_jobid" property="childJobId" />
 
+		<result column="sub_id" property="subId" />
+
 		<result column="trigger_status" property="triggerStatus" />
 		<result column="trigger_last_time" property="triggerLastTime" />
 		<result column="trigger_next_time" property="triggerNextTime" />
@@ -64,6 +66,7 @@
 		t.glue_remark,
 		t.glue_updatetime,
 		t.child_jobid,
+		t.sub_id,
 		t.trigger_status,
 		t.trigger_last_time,
 		t.trigger_next_time,
@@ -84,6 +87,9 @@
 			where id in (
 				select max(id) as max_id
 				from xxl_job_log b
+				<if test="newestTriggerTime != null">
+				where trigger_time >= #{newestTriggerTime,jdbcType=TIMESTAMP}
+				</if>
 				group by job_id
 			)
 		) b on t.id=b.job_id
@@ -103,8 +109,28 @@
 			<if test="author != null and author != ''">
 				AND t.author like CONCAT(CONCAT('%', #{author}), '%')
 			</if>
+			<if test="subIdList != null and subIdList.size() > 0">
+				AND t.sub_id IN
+				<foreach item="item" collection="subIdList" open="(" separator="," close=")">#{item}</foreach>
+			</if>
 		</where>
 	</sql>
+
+	<select id="newestJobExecuteStatusList" resultMap="XxlJobInfo">
+		select
+			job_id as id,trigger_time as newest_trigger_time,
+			case when handle_code =200 then 1
+				 when trigger_code not in (0,200) or handle_code not in (0,200) then 2
+				 when trigger_code =200 and handle_code =0 then 3
+				 else -1
+				end as newest_log_status
+		from xxl_job_log
+		where id in (
+			select max(id) as max_id
+			from xxl_job_log b
+			group by job_id
+		)
+	</select>
 
 	<select id="pageList" parameterType="java.util.HashMap" resultMap="XxlJobInfo">
 		SELECT <include refid="Base_Column_List" />
@@ -144,6 +170,7 @@
 			glue_remark,
 			glue_updatetime,
 			child_jobid,
+			sub_id,
 			trigger_status,
 			trigger_last_time,
 			trigger_next_time,
@@ -169,6 +196,7 @@
 			#{glueRemark},
 			#{glueUpdatetime},
 			#{childJobId},
+			#{subId},
 			#{triggerStatus},
 			#{triggerLastTime},
 			#{triggerNextTime},
@@ -201,8 +229,8 @@
 			executor_handler = #{executorHandler},
 			executor_param = #{executorParam},
 			executor_block_strategy = #{executorBlockStrategy},
-			executor_timeout = ${executorTimeout},
-			executor_fail_retry_count = ${executorFailRetryCount},
+			executor_timeout = #{executorTimeout},
+			executor_fail_retry_count = #{executorFailRetryCount},
 			glue_type = #{glueType},
 			glue_source = #{glueSource},
 			glue_remark = #{glueRemark},
@@ -253,5 +281,56 @@
 		WHERE id = #{id}
 		  AND trigger_status = 1
 	</update>
+
+	<sql id="batchCondition">
+		<choose>
+			<when test="post.operGroupIds!=null and !post.operGroupIds.isEmpty()">
+				and job_group in
+				<foreach collection="post.operGroupIds" item="item" open="(" separator="," close=")">
+					#{item}
+				</foreach>
+			</when>
+			<otherwise>
+				and id > 0
+			</otherwise>
+		</choose>
+		<if test="post.triggerStatus!=null">
+			and trigger_status=#{post.triggerStatus}
+		</if>
+		<if test="post.jobDesc!=null and post.jobDesc!=''">
+			and job_desc like #{post.jobDesc}
+		</if>
+		<if test="post.executorHandler!=null and post.executorHandler!=''">
+			and executor_handler like #{post.executorHandler}
+		</if>
+		<if test="post.author!=null and post.author!=''">
+			and author like #{post.author}
+		</if>
+	</sql>
+	<update id="batchChangeTriggerStatus">
+		update xxl_job_info
+		set trigger_status=#{triggerStatus}
+		where
+		<trim prefixOverrides="and|or">
+			<include refid="batchCondition"></include>
+		</trim>
+	</update>
+	<update id="batchUpdateScheduleConf">
+		update xxl_job_info
+		set
+		<trim prefixOverrides="," suffixOverrides=",">
+			<if test="post.scheduleType!=null and post.scheduleType!=''">
+				schedule_type=#{post.scheduleType},
+			</if>
+			<if test="post.scheduleConf!=null and post.scheduleConf!=''">
+				schedule_conf=#{post.scheduleConf},
+			</if>
+		</trim>
+		where
+		<trim prefixOverrides="and|or">
+			<include refid="batchCondition"></include>
+		</trim>
+	</update>
+
 
 </mapper>

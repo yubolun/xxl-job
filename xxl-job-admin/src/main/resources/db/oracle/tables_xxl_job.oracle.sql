@@ -6,6 +6,7 @@
 CREATE TABLE "XXL_JOB_INFO"
 (
     "ID" NUMBER (20,0) NOT NULL,
+    "SUB_ID" VARCHAR2 (255) DEFAULT NULL COMMENT '子系统id',
     "JOB_GROUP" NUMBER (20,0) NOT NULL,
     "JOB_DESC" VARCHAR2 (512) NOT NULL,
     "ADD_TIME"        DATE,
@@ -97,7 +98,7 @@ CREATE INDEX "IDX_XXL_JOB_LOG_HANDLE_CODE" ON "XXL_JOB_LOG" ("HANDLE_CODE")
 CREATE INDEX "IDX_XXL_JOB_LOG_JOBID_JOBGROUP" ON "XXL_JOB_LOG" ("JOB_ID","JOB_GROUP")
 ;
 
-CREATE INDEX "IDX_XXL_JOB_LOG_JOB_ID" ON "XXL_JOB_LOG" ("JOB_ID")
+CREATE INDEX "IDX_XXL_JOB_LOG_JOB_ID" ON "XXL_JOB_LOG" ("JOB_ID" desc,"ID" desc)
 ;
 
 CREATE
@@ -331,7 +332,9 @@ VALUES (3, 2, 'Dify示例任务', sysdate, sysdate, 'XXL', '', 'NONE', '',
     "inputs":{
         "input":"查询班级各学科前三名"
     },
-    "user": "xxl-job"
+    "user": "xxl-job",
+    "baseUrl": "http://localhost/v1",
+    "apiKey": "app-OUVgNUOQRIMokfmuJvBJoUTN"
 }', 'SERIAL_EXECUTION', 0, 0, 'BEAN', '', 'GLUE代码初始化',
         sysdate, '');
 

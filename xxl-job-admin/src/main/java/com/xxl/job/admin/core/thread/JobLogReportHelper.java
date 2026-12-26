@@ -2,6 +2,7 @@ package com.xxl.job.admin.core.thread;
 
 import com.xxl.job.admin.core.conf.XxlJobAdminConfig;
 import com.xxl.job.admin.core.model.XxlJobLogReport;
+import com.xxl.job.admin.platform.data.LogReportDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -71,9 +72,9 @@ public class JobLogReportHelper {
                             xxlJobLogReport.setSucCount(0);
                             xxlJobLogReport.setFailCount(0);
 
+                            LogReportDto triggerCountMap = XxlJobAdminConfig.getAdminConfig().getXxlJobLogDao().findLogReport(todayFrom, todayTo, null);
                             Map<String, Object> countMap = XxlJobAdminConfig.getAdminConfig().getXxlJobLogDao().findLogReport(todayFrom, todayTo);
 
-                            Map<String, Object> triggerCountMap=new HashMap<>();
                             if(countMap!=null){
                                 String[] names={"triggerDayCount","triggerDayCountRunning","triggerDayCountSuc"};
                                 for (Map.Entry<String, Object> entry : countMap.entrySet()) {
