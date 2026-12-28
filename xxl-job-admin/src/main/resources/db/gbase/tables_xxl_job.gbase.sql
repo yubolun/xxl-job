@@ -9,6 +9,7 @@ CREATE TABLE xxl_job_info
 (
     id                        serial       NOT NULL,
     job_group                 integer      NOT NULL,
+    sub_id                    varchar(255) DEFAULT NULL COMMENT '子系统id',
     job_desc                  varchar(255) NOT NULL,
     add_time                  timestamp    DEFAULT NULL,
     update_time               timestamp    DEFAULT NULL,

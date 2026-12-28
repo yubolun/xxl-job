@@ -7,6 +7,7 @@
 CREATE TABLE xxl_job_info
 (
     id                        bigint auto_increment      NOT NULL ,
+    sub_id                    varchar(255) DEFAULT NULL COMMENT '子系统id',
     job_group                 integer      NOT NULL ,
     job_desc                  varchar(255) NOT NULL,
     add_time                  timestamp              ,

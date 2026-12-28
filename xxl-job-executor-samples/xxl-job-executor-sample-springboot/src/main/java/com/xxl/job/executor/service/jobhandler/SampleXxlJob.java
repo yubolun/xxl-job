@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import java.io.BufferedInputStream;
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
+import java.net.InetAddress;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -260,6 +261,25 @@ public class SampleXxlJob {
     public void demoJobHandler2() throws Exception {
         XxlJobHelper.log("XXL-JOB, Hello World.");
     }
+
+    /**
+     * Docker 多执行器手工触发测试任务，输出当前执行器的容器身份。
+     *
+     * @author xuxueli
+     * @date 2026-12-26
+     */
+    @XxlJob("dockerMultiExecutorTestHandler")
+    public void dockerMultiExecutorTestHandler() throws Exception {
+        InetAddress localHost = InetAddress.getLocalHost();
+        String executorIp = System.getenv("XXL_JOB_EXECUTOR_IP");
+        String executorPort = System.getenv("XXL_JOB_EXECUTOR_PORT");
+        String param = XxlJobHelper.getJobParam();
+
+        XxlJobHelper.log("Docker multi-executor test: host={}, localIp={}, executorIp={}, executorPort={}, param={}",
+                localHost.getHostName(), localHost.getHostAddress(), executorIp, executorPort, param);
+        TimeUnit.SECONDS.sleep(1);
+    }
+
     public void init(){
         logger.info("init");
     }
